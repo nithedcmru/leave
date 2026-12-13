@@ -80,7 +80,7 @@ function fail(e) {
 }
 function go(r) {
   show('✅', 'สวัสดี ' + (r.name || ''), ['กำลังเข้าสู่ระบบ…']);
-  location.replace(C.API_URL + '?t=' + encodeURIComponent(r.ticket));
+  location.replace('app.html?t=' + encodeURIComponent(r.ticket));
 }
 
 function enter(again) {
