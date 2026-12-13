@@ -942,14 +942,14 @@ function renderAdmTerm() {
     '<button class="btn ghost full" id="nt" style="margin-bottom:12px">+ เพิ่มภาคเรียนใหม่ / ตั้งเป็นภาคปัจจุบัน</button>' +
     '<h3 style="color:var(--navy);margin:6px 0">ปฏิทิน' + (c ? ' ' + esc(c.term_id) : '') + '</h3>' + (cal || '<div class="empty">ยังไม่มีวันหยุด/สอบ</div>') +
     (c ? '<div class="card"><b style="color:var(--navy)">เพิ่มวันหยุด/สอบ</b><div class="field"><select id="ct" class="in"><option>วันหยุดราชการ</option><option>สอบกลางภาค</option></select></div><div class="field"><input id="cn" class="in" maxlength="80" placeholder="ชื่อ เช่น วันปิยมหาราช"></div><div class="two"><input id="cs" class="in" type="date"><input id="ce" class="in" type="date"></div><div class="hint">วันสิ้นสุดเว้นว่างได้ (วันเดียว)</div><button class="btn full" id="ca" style="margin-top:8px">เพิ่ม</button></div>' +
-      '<button class="btn full" id="bw" style="margin-top:6px">สร้างสัปดาห์ใหม่ให้ section ที่ยังไม่มี</button><div class="hint">ไม่แตะสัปดาห์ที่มีอยู่แล้ว (รวมที่ผู้สอนปรับไว้)</div>' : ''));
+      '<button class="btn full" id="bw" style="margin-top:6px">สร้างสัปดาห์ใหม่ และปรับตารางตามปฏิทิน</button><div class="hint">สัปดาห์ที่อยู่ในช่วงวันหยุด/สอบแต่ยังเป็นปกติ จะถูกปรับตามปฏิทิน ส่วนที่ผู้สอนปรับไว้ (สอนเสริม ฯลฯ) ไม่ถูกแตะ</div>' : ''));
   $('#bk').onclick = renderAdmMenu;
   if ($('#et')) $('#et').onclick = function () { termForm(c); };
   $('#nt').onclick = function () { termForm(null); };
   $$('[data-d]').forEach(function (b) { b.onclick = function () { confirmBox('ลบ “' + b.getAttribute('data-t') + '” ออกจากปฏิทิน?', 'ลบ').then(function (y) { if (y) call('api_admCalDelete', +b.getAttribute('data-d'), b.getAttribute('data-t')).then(function (r) { toast('ลบแล้ว' + (r.weeks_updated ? ' · ปรับตาราง ' + r.weeks_updated + ' สัปดาห์' : '')); openAdmTerm(); }).catch(function (e) { toast(msg(e), true); }); }); }; });
   $$('[data-ce]').forEach(function (b) { b.onclick = function () { calForm(d.calendar.filter(function (x) { return x.row === +b.getAttribute('data-ce'); })[0]); }; });
   if ($('#ca')) $('#ca').onclick = function () { var b = this; b.disabled = true; call('api_admCalSave', { type: $('#ct').value, title: $('#cn').value, start: $('#cs').value, end: $('#ce').value || $('#cs').value }).then(function (r) { toast('เพิ่มแล้ว' + (r.weeks_updated ? ' · ปรับตาราง ' + r.weeks_updated + ' สัปดาห์' : '')); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
-  if ($('#bw')) $('#bw').onclick = function () { var b = this; b.disabled = true; call('api_admBuildWeeks').then(function (r) { toast('สร้างสัปดาห์ใหม่ ' + r.added + ' แถว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+  if ($('#bw')) $('#bw').onclick = function () { var b = this; b.disabled = true; call('api_admBuildWeeks').then(function (r) { toast('สร้างสัปดาห์ใหม่ ' + r.added + ' แถว · ปรับตามปฏิทิน ' + r.updated + ' สัปดาห์'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
 }
 function calForm(x) {
   shell(admBar('แก้ไขรายการปฏิทิน') +
