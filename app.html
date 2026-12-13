@@ -886,10 +886,11 @@ function tile(id, icon, title, sub, tag) {
 }
 function renderAdmMenu() {
   shell(admBar('จัดการข้อมูลหลักสูตรและรายวิชา') + tile('a1', '👤', 'อาจารย์', 'เพิ่ม ระงับ ตั้งวันหมดอายุ ' + '', '') + tile('a2', '📅', 'ภาคเรียนและปฏิทิน', 'ภาคปัจจุบัน วันหยุด สอบกลางภาค', '') +
-    tile('a3', '📘', 'section ทุกวิชา', 'ผู้สอน ห้อง เวลา เปิด/ปิดกลุ่ม', '') + tile('a4', '🎓', 'รายชื่อนักศึกษาในแต่ละ section', 'วางรายชื่อ ย้าย ถอน', '') + tile('a5', '🔎', 'จัดการนักศึกษารายคน', 'ค้นหา แก้ชื่อ ลบ', '') + tile('a6', '🧹', 'ล้างข้อมูลสิ้นเทอม', 'สำรองไฟล์แล้วล้างข้อมูลนักศึกษา', '') +
+    tile('a3', '📘', 'section ทุกวิชา', 'ผู้สอน ห้อง เวลา เปิด/ปิดกลุ่ม', '') + tile('a4', '🎓', 'รายชื่อนักศึกษาในแต่ละ section', 'วางรายชื่อ ย้าย ถอน', '') + tile('a5', '🔎', 'จัดการนักศึกษารายคน', 'ค้นหา แก้ชื่อ ลบ', '') + tile('a6', '🧹', 'ล้างข้อมูลสิ้นเทอม', 'สำรองไฟล์แล้วล้างข้อมูลนักศึกษา', '') + tile('a7', '🔄', 'ซิงก์ข้อมูลตอนนี้', 'ดึงข้อมูลล่าสุดจากไฟล์ CACurriculum', '') +
     '<div class="card hint">การแก้ในหน้านี้บันทึกลงไฟล์กลาง “CACurriculum” แล้วซิงก์เข้าระบบทันที ไม่ต้องเปิดชีต</div>');
   $('#bk').onclick = renderHub;
   $('#a1').onclick = openAdmTeachers; $('#a2').onclick = openAdmTerm; $('#a3').onclick = function () { AM.mode = 'sec'; openAdmSecs(); }; $('#a4').onclick = function () { AM.mode = 'roster'; openAdmSecs(); }; $('#a5').onclick = renderAdmStudents; $('#a6').onclick = openAdmClear;
+  $('#a7').onclick = function () { toast('กำลังซิงก์…'); call('api_admSync').then(function () { toast('ซิงก์เรียบร้อย'); }).catch(function (e) { toast(msg(e), true); }); };
 }
 function admLoad(fn, then) { $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>'; fn().then(then).catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { toast(msg(e), true); renderAdmMenu(); } }); }
 /* อาจารย์ */
@@ -935,7 +936,7 @@ function openAdmTerm() { admLoad(function () { return call('api_admTerm'); }, fu
 function renderAdmTerm() {
   var d = AM.term, c = d.current;
   var cal = d.calendar.map(function (x) {
-    return '<div class="card"><div class="row"><span>' + esc(x.title) + '</span><span class="chip ' + (x.type === 'สอบกลางภาค' ? 'warn' : 'gray') + '">' + esc(x.type) + '</span></div><div class="row"><span class="muted" style="font-size:13px">' + esc(fmtDate(x.start)) + (x.end !== x.start ? ' – ' + esc(fmtDate(x.end)) : '') + '</span><button class="btn small ghost" data-d="' + x.row + '" data-t="' + esc(x.title) + '">ลบ</button></div></div>';
+    return '<div class="card"><div class="row"><span>' + esc(x.title) + '</span><span class="chip ' + (x.type === 'สอบกลางภาค' ? 'warn' : 'gray') + '">' + esc(x.type) + '</span></div><div class="row"><span class="muted" style="font-size:13px">' + esc(fmtDate(x.start)) + (x.end !== x.start ? ' – ' + esc(fmtDate(x.end)) : '') + '</span><span><button class="btn small ghost" data-ce="' + x.row + '">แก้ไข</button> <button class="btn small ghost" data-d="' + x.row + '" data-t="' + esc(x.title) + '">ลบ</button></span></div></div>';
   }).join('');
   shell(admBar('ภาคเรียนและปฏิทิน') + (c ? '<div class="card"><div class="row"><b style="color:var(--navy)">' + esc(c.name) + '</b><span class="chip ok">ปัจจุบัน</span></div><div class="muted" style="font-size:13.5px">' + esc(fmtDate(c.start)) + ' – ' + esc(fmtDate(c.end)) + '</div><button class="btn ghost full" id="et" style="margin-top:8px">แก้ไขวันเปิด-ปิด</button></div>' : '<div class="notice">ยังไม่ได้ตั้งภาคเรียนปัจจุบัน</div>') +
     '<button class="btn ghost full" id="nt" style="margin-bottom:12px">+ เพิ่มภาคเรียนใหม่ / ตั้งเป็นภาคปัจจุบัน</button>' +
@@ -945,9 +946,24 @@ function renderAdmTerm() {
   $('#bk').onclick = renderAdmMenu;
   if ($('#et')) $('#et').onclick = function () { termForm(c); };
   $('#nt').onclick = function () { termForm(null); };
-  $$('[data-d]').forEach(function (b) { b.onclick = function () { confirmBox('ลบ “' + b.getAttribute('data-t') + '” ออกจากปฏิทิน?', 'ลบ').then(function (y) { if (y) call('api_admCalDelete', +b.getAttribute('data-d'), b.getAttribute('data-t')).then(function () { toast('ลบแล้ว'); openAdmTerm(); }).catch(function (e) { toast(msg(e), true); }); }); }; });
-  if ($('#ca')) $('#ca').onclick = function () { var b = this; b.disabled = true; call('api_admCalSave', { type: $('#ct').value, title: $('#cn').value, start: $('#cs').value, end: $('#ce').value || $('#cs').value }).then(function () { toast('เพิ่มแล้ว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+  $$('[data-d]').forEach(function (b) { b.onclick = function () { confirmBox('ลบ “' + b.getAttribute('data-t') + '” ออกจากปฏิทิน?', 'ลบ').then(function (y) { if (y) call('api_admCalDelete', +b.getAttribute('data-d'), b.getAttribute('data-t')).then(function (r) { toast('ลบแล้ว' + (r.weeks_updated ? ' · ปรับตาราง ' + r.weeks_updated + ' สัปดาห์' : '')); openAdmTerm(); }).catch(function (e) { toast(msg(e), true); }); }); }; });
+  $$('[data-ce]').forEach(function (b) { b.onclick = function () { calForm(d.calendar.filter(function (x) { return x.row === +b.getAttribute('data-ce'); })[0]); }; });
+  if ($('#ca')) $('#ca').onclick = function () { var b = this; b.disabled = true; call('api_admCalSave', { type: $('#ct').value, title: $('#cn').value, start: $('#cs').value, end: $('#ce').value || $('#cs').value }).then(function (r) { toast('เพิ่มแล้ว' + (r.weeks_updated ? ' · ปรับตาราง ' + r.weeks_updated + ' สัปดาห์' : '')); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
   if ($('#bw')) $('#bw').onclick = function () { var b = this; b.disabled = true; call('api_admBuildWeeks').then(function (r) { toast('สร้างสัปดาห์ใหม่ ' + r.added + ' แถว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+}
+function calForm(x) {
+  shell(admBar('แก้ไขรายการปฏิทิน') +
+    '<div class="field"><label>ประเภท</label><select id="ct" class="in"><option' + (x.type === 'วันหยุดราชการ' ? ' selected' : '') + '>วันหยุดราชการ</option><option' + (x.type === 'สอบกลางภาค' ? ' selected' : '') + '>สอบกลางภาค</option></select></div>' +
+    '<div class="field"><label>ชื่อ</label><input id="cn" class="in" maxlength="80" value="' + esc(x.title) + '"></div>' +
+    '<div class="two"><div class="field"><label>วันเริ่ม</label><input id="cs" class="in" type="date" value="' + esc(x.start) + '"></div><div class="field"><label>วันสิ้นสุด</label><input id="ce" class="in" type="date" value="' + esc(x.end) + '"></div></div>' +
+    '<div class="hint">บันทึกแล้วระบบปรับตารางของทุก section ตามให้ ยกเว้นสัปดาห์ที่อาจารย์ปรับเอง</div>' +
+    '<button class="btn full" id="go" style="margin-top:10px">บันทึก</button>');
+  $('#bk').onclick = renderAdmTerm;
+  $('#go').onclick = function () {
+    var b = this; b.disabled = true;
+    call('api_admCalSave', { row: x.row, type: $('#ct').value, title: $('#cn').value, start: $('#cs').value, end: $('#ce').value || $('#cs').value })
+      .then(function (r) { toast('บันทึกแล้ว' + (r.weeks_updated ? ' · ปรับตาราง ' + r.weeks_updated + ' สัปดาห์' : '')); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
 }
 function termForm(c) {
   shell(admBar(c ? 'แก้ไขภาคเรียน' : 'เพิ่มภาคเรียน') +
