@@ -866,17 +866,21 @@ function bigCard(icon, title, sub, lines, color, tag, id, href) {
 }
 function renderHub() {
   $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  if (S.me.classroom === false) { S.data = { term: { name: '' }, sections: [] }; return drawHub(); }
   call('api_mySections').then(function (d) { S.data = d; drawHub(); }).catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { S.data = S.data || { term: { name: '' }, sections: [] }; drawHub(); } });
 }
 function drawHub() {
   var secs = S.data.sections || [], pend = secs.reduce(function (n, s) { return n + (s.pending_leaves || 0); }, 0);
-  var html = bigCard('📚', 'ระบบจัดการรายวิชา', 'รายวิชาที่สอนในภาคเรียนปัจจุบัน', ['เช็กชื่อ · ใบลา · ตารางรายสัปดาห์', 'งานเดี่ยว/กลุ่ม · ให้คะแนน · ปล่อยคะแนน', 'เพิ่มรายวิชาของฉัน + รายชื่อนักศึกษา'], '#2050B4', '', 'go-courses') +
+  var html = '', regCard = '';
+  if (S.me.permanent && S.cfg && S.cfg.registry_url) regCard = bigCard('🗂️', 'ระบบสารบรรณ', 'ลงเลขหนังสือ · ทะเบียนเอกสารภาควิชา', ['ขอเลขหนังสือส่ง/รับ', 'ค้นหาและดูทะเบียนเอกสาร'], '#F7931E', (S.me.admin ? '<span class="chip err">Admin</span>' : '<span class="chip gray">อาจารย์ประจำ</span>'), 'go-reg', S.cfg.registry_url);
+  html += regCard;
+  if (S.me.classroom !== false) html += bigCard('📚', 'ระบบจัดการรายวิชา', 'รายวิชาที่สอนในภาคเรียนปัจจุบัน', ['เช็กชื่อ · ใบลา · ตารางรายสัปดาห์', 'งานเดี่ยว/กลุ่ม · ให้คะแนน · ปล่อยคะแนน', 'เพิ่มรายวิชาของฉัน + รายชื่อนักศึกษา'], '#2050B4', '', 'go-courses') +
     '<div class="chips" style="margin:-4px 0 14px"><span class="chip warn">ใบลารอพิจารณา ' + pend + '</span><span class="chip">' + secs.length + ' รายวิชา</span></div>';
-  if (S.me.permanent && S.cfg && S.cfg.registry_url) html += bigCard('🗂️', 'ระบบสารบรรณ', 'ลงเลขหนังสือ · ทะเบียนเอกสารภาควิชา', ['ขอเลขหนังสือส่ง/รับ', 'ค้นหาและดูทะเบียนเอกสาร'], '#F7931E', (S.me.admin ? '<span class="chip err">Admin</span>' : '<span class="chip gray">อาจารย์ประจำ</span>'), 'go-reg', S.cfg.registry_url);
   if (S.me.admin) html += bigCard('⚙️', 'จัดการข้อมูลหลักสูตรและรายวิชา', 'เฉพาะผู้ดูแลระบบ', ['อาจารย์ · ภาคเรียนและปฏิทิน', 'section ทุกวิชา · รายชื่อนักศึกษา', 'ล้างข้อมูลสิ้นเทอม'], '#0B2A6B', '<span class="chip err">Admin</span>', 'go-admin');
+  if (!html) html = '<div class="empty">ยังไม่มีระบบที่ใช้งานได้ กรุณาติดต่อผู้ดูแลระบบ</div>';
   S.hubFlag = true;
   shell('<div class="sub">' + esc((S.data.term && S.data.term.name) || '') + ' · ' + esc(S.me.name) + '</div>' + html);
-  $('#go-courses').onclick = renderHome;
+  if ($('#go-courses')) $('#go-courses').onclick = renderHome;
   if ($('#go-admin')) $('#go-admin').onclick = renderAdmMenu;
 }
 function admBar(title, back) { return '<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(title) + '</h2></div>'; }
@@ -904,11 +908,12 @@ function renderAdmTeachers() {
   var rows = d.teachers.map(function (t) {
     return '<div class="card"><div class="row"><b style="color:var(--navy)">' + esc(t.name) + '</b><button class="btn small ghost" data-e="' + esc(t.teacher_id) + '">แก้ไข ›</button></div><div class="muted" style="font-size:13px">' + esc(t.email) + '</div>' +
       '<div class="chips"><span class="chip ' + (t.type === 'ประจำ' ? 'ok' : 'warn') + '">' + esc(t.type) + '</span>' + (t.admin ? '<span class="chip err">Admin</span>' : '') +
+      (t.classroom ? '' : '<span class="chip gray">ไม่เห็น Classroom</span>') +
       (t.status === 'inactive' ? '<span class="chip err">ระงับ</span>' : '') + (t.expired ? '<span class="chip err">หมดอายุแล้ว</span>' : (t.valid_until ? '<span class="chip warn">หมดอายุ ' + esc(fmtDate(t.valid_until)) + '</span>' : '')) +
       '<span class="chip ' + (t.linked ? '' : 'gray') + '">' + (t.linked ? 'ลงทะเบียน LINE แล้ว' : 'ยังไม่ลงทะเบียน LINE') + '</span></div></div>';
   }).join('');
   shell(admBar('อาจารย์') + '<button class="btn full" id="nw" style="margin-bottom:10px">+ เพิ่มอาจารย์</button>' + reqs + rows);
-  $('#bk').onclick = renderAdmMenu; $('#nw').onclick = function () { AM.edit = { type: 'ประจำ', status: 'active', valid_until: '', admin: false, isNew: true }; renderAdmTeacherEdit(); };
+  $('#bk').onclick = renderAdmMenu; $('#nw').onclick = function () { AM.edit = { type: 'ประจำ', status: 'active', valid_until: '', admin: false, classroom: true, isNew: true }; renderAdmTeacherEdit(); };
   $$('[data-e]').forEach(function (b) { b.onclick = function () { var t = d.teachers.filter(function (x) { return x.teacher_id === b.getAttribute('data-e'); })[0]; AM.edit = JSON.parse(JSON.stringify(t)); renderAdmTeacherEdit(); }; });
   $$('[data-ok]').forEach(function (b) { b.onclick = function () { b.disabled = true; call('api_admRequestDecide', b.getAttribute('data-ok'), true, '').then(function () { toast('อนุมัติแล้ว'); openAdmTeachers(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); }; });
   $$('[data-no]').forEach(function (b) { b.onclick = function () { confirmBox('ปฏิเสธคำขอนี้?', 'ปฏิเสธ').then(function (y) { if (y) call('api_admRequestDecide', b.getAttribute('data-no'), false, '').then(function () { toast('ปฏิเสธแล้ว'); openAdmTeachers(); }).catch(function (e) { toast(msg(e), true); }); }); }; });
@@ -920,13 +925,13 @@ function renderAdmTeacherEdit() {
     '<div class="field"><label>อีเมล (ใช้รับรหัส OTP)</label><input id="e" class="in" inputmode="email" value="' + esc(t.email || '') + '"></div>' +
     '<div class="field"><label>ประเภท</label><select id="ty" class="in"><option' + (t.type === 'ประจำ' ? ' selected' : '') + '>ประจำ</option><option' + (t.type === 'พิเศษ' ? ' selected' : '') + '>พิเศษ</option></select></div>' +
     '<div class="field"><label>วันหมดอายุ (อาจารย์พิเศษ)</label><input id="v" class="in" type="date" value="' + esc(t.valid_until || '') + '"><div class="hint">หลังวันนี้เข้าระบบไม่ได้ เว้นว่าง = ไม่หมดอายุ</div></div>' +
-    '<div class="card"><label class="row"><span>ใช้งาน (ปิด = ระงับ)</span><input id="ac" type="checkbox"' + (t.status !== 'inactive' ? ' checked' : '') + '></label><label class="row" style="margin-top:10px"><span>ผู้ดูแลระบบ (Admin)</span><input id="ad" type="checkbox"' + (t.admin ? ' checked' : '') + '></label></div>' +
-    '<div class="hint">อาจารย์ประจำเห็นปุ่มระบบสารบรรณ · อาจารย์พิเศษไม่เห็น</div>' +
+    '<div class="card"><label class="row"><span>ใช้งาน (ปิด = ระงับ)</span><input id="ac" type="checkbox"' + (t.status !== 'inactive' ? ' checked' : '') + '></label><label class="row" style="margin-top:10px"><span>เห็นเมนูระบบจัดการรายวิชา (Classroom)</span><input id="cl" type="checkbox"' + (t.classroom !== false ? ' checked' : '') + '></label><label class="row" style="margin-top:10px"><span>ผู้ดูแลระบบ (Admin)</span><input id="ad" type="checkbox"' + (t.admin ? ' checked' : '') + '></label></div>' +
+    '<div class="hint">อาจารย์ประจำเห็นการ์ดระบบสารบรรณ · อาจารย์พิเศษไม่เห็น · การปิดเมนู Classroom เป็นการซ่อนการ์ดเท่านั้น</div>' +
     '<button class="btn full" id="go" style="margin-top:12px">บันทึก</button>' + (!t.isNew && t.linked ? '<button class="btn ghost full" id="ul" style="margin-top:8px">ล้างการผูก LINE ของอาจารย์คนนี้</button>' : ''));
   $('#bk').onclick = renderAdmTeachers;
   $('#go').onclick = function () {
     var b = this; b.disabled = true;
-    call('api_admTeacherSave', { teacher_id: t.teacher_id || '', name: $('#n').value, email: $('#e').value, type: $('#ty').value, valid_until: $('#v').value, status: $('#ac').checked ? 'active' : 'inactive', admin: $('#ad').checked })
+    call('api_admTeacherSave', { teacher_id: t.teacher_id || '', name: $('#n').value, email: $('#e').value, type: $('#ty').value, valid_until: $('#v').value, status: $('#ac').checked ? 'active' : 'inactive', admin: $('#ad').checked, classroom: $('#cl').checked })
       .then(function () { toast('บันทึกแล้ว'); openAdmTeachers(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
   };
   if ($('#ul')) $('#ul').onclick = function () { confirmBox('ล้างการผูก LINE? อาจารย์ต้องลงทะเบียนใหม่', 'ล้างการผูก').then(function (y) { if (y) call('api_admUnlink', t.teacher_id).then(function () { toast('ล้างการผูกแล้ว'); openAdmTeachers(); }).catch(function (e) { toast(msg(e), true); }); }); };
