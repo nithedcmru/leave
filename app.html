@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom | นิเทศศาสตร์ มรภ.เชียงใหม่</title>
+<script src="config.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0B2B6B;--blue:#1F4FB4;--blue-d:#183F94;--tint:#F3F7FE;--tint2:#E4EDFC;--line:#D8E3F6;--ink:#0F1E3D;--muted:#5A6B8D;--orange:#F7931E;--err:#B42318;--ok:#1E8E5A;--warn:#B26A00}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--tint);color:var(--ink);font:15px/1.55 'Noto Sans Thai','Sarabun',system-ui,-apple-system,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+
+.top{background:var(--navy);color:#fff;border-bottom:3px solid var(--orange)}
+.top-in{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.brand{flex:1;min-width:0}
+.homebtn{flex:none;width:40px;height:40px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font-size:19px;line-height:1;padding:0}
+.brand b{display:block;font-size:16px;line-height:1.25}
+.brand span{display:block;font-size:12px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who{position:relative}
+.who-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:99px;padding:6px 14px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.menu{position:absolute;right:0;top:calc(100% + 8px);background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(11,43,107,.2);min-width:230px;padding:6px;z-index:20}
+.menu .info{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px;font-size:13px;color:var(--muted);word-break:break-all}
+.menu .info b{display:block;color:var(--ink);font-size:14px}
+.menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 10px;border-radius:8px}
+.menu button:hover{background:var(--tint)}
+
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 110px}
+.bar{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.back{background:#fff;border:1px solid var(--line);color:var(--blue);border-radius:10px;padding:6px 12px;font-weight:600}
+.bar h2{font-size:18px;color:var(--navy);flex:1;min-width:0}
+.sub{color:var(--muted);font-size:14px;margin:-6px 0 12px}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.card .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.chip{display:inline-block;border-radius:99px;padding:2px 10px;font-size:12.5px;font-weight:600;background:var(--tint2);color:var(--blue);white-space:nowrap}
+.chip.ok{background:#E3F4EC;color:var(--ok)}
+.chip.warn{background:#FFF4E5;color:var(--warn)}
+.chip.err{background:#FDECEC;color:var(--err)}
+.chip.gray{background:#EEF0F4;color:#6B7280}
+
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+.btn:hover{background:var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--blue);border:1px solid var(--line)}
+.btn.small{padding:6px 12px;font-size:13.5px;border-radius:8px}
+.btn.full{width:100%}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.in{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.in:focus{outline:3px solid var(--tint2);border-color:var(--blue)}
+.in.otp{text-align:center;font-size:24px;letter-spacing:8px}
+.field{margin-bottom:12px;text-align:left}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.hint{font-size:13px;color:var(--muted)}
+
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(180deg,#fff 0,var(--tint) 100%)}
+.login-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;width:100%;max-width:400px;text-align:center;box-shadow:0 12px 36px rgba(31,79,180,.12)}
+.login-card h1{font-size:21px;color:var(--navy)}
+.login-card p{margin:6px 0 0;font-size:14px}
+.hbar{height:3px;width:40px;background:var(--orange);border-radius:3px;margin:14px auto 18px}
+.login-card .btn{width:100%;margin-top:6px}
+.login-card .links{display:flex;justify-content:space-between;margin-top:12px;font-size:13.5px}
+.login-card .links button{background:none;border:0;color:var(--blue);padding:2px 0}
+
+.week{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.week.off{opacity:.6}
+.week .no{font-weight:700;min-width:70px}
+.week .d{flex:1;font-size:14px;color:var(--muted)}
+
+.seg{display:flex;gap:4px;background:var(--tint2);border-radius:10px;padding:3px;margin-bottom:10px}
+.seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:8px 0;color:var(--muted);font-weight:500}
+.seg button.on{background:var(--blue);color:#fff;font-weight:700}
+.sumline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;font-size:14px;color:var(--muted)}
+.sumline button{background:none;border:0;color:var(--blue);font-weight:600;padding:0;white-space:nowrap}
+.notice{background:#FFF4E5;border:1px solid #F3D7A8;color:#7A4B00;border-radius:10px;padding:8px 12px;margin-bottom:10px;font-size:13.5px}
+
+.st{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.st .nm{flex:1;min-width:0}
+.st .nm b{display:block;font-weight:600}
+.st .nm span{font-size:13px;color:var(--muted)}
+.box{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--blue);background:#fff;color:#fff;font-weight:700;line-height:24px;text-align:center;padding:0}
+.box.on{background:var(--blue)}
+.st.col{display:block}
+.st.col .top2{display:flex;justify-content:space-between;gap:8px}
+.st.col .top2 span{font-size:13px;color:var(--muted)}
+.opts{display:flex;gap:6px;margin-top:8px}
+.opts button{flex:1;padding:7px 0;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);font-size:14px}
+.opts button.on.s1{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:700}
+.opts button.on.s2{background:var(--err);border-color:var(--err);color:#fff;font-weight:700}
+.opts button.on.s3{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.opts button.on.s4{background:var(--warn);border-color:var(--warn);color:#fff;font-weight:700}
+
+.dock{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.dock-in{max-width:760px;margin:0 auto}
+
+.ov{position:fixed;inset:0;background:rgba(11,43,107,.45);display:grid;place-items:center;padding:20px;z-index:50}
+.sheet{background:#fff;border-radius:16px;padding:20px;max-width:380px;width:100%}
+.sheet p{margin:0 0 16px}
+.sheet .acts{display:flex;gap:8px}
+.sheet .acts .btn{flex:1}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;z-index:60;max-width:90%;text-align:center}
+.toast.err{background:var(--err)}
+.empty{text-align:center;color:var(--muted);padding:40px 12px}
+.tap{cursor:pointer}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
+.acts{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.week .wk{flex:1;min-width:0}.week .wk .d{display:block;flex:none}
+.week{flex-wrap:wrap}.week .act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.rads{display:flex;gap:8px}.rads.three{flex-wrap:wrap}
+.rad{flex:1;min-width:96px;text-align:left;background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 12px;display:flex;flex-direction:column}
+.rad span{font-size:12.5px;color:var(--muted)}
+.rad.on{border-color:var(--blue);background:var(--tint)}.rad[disabled]{opacity:.5;cursor:not-allowed}
+textarea.in{resize:vertical;min-height:84px}
+select.in{appearance:auto}
+.two{display:flex;gap:8px;margin-top:10px}.two .btn{flex:1}
+.btn.danger{color:var(--err);border-color:#F0C4C0}
+.lnk{background:none;border:0;color:var(--blue);padding:0;text-decoration:underline}
+img.att{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:block}
+.ck{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:6px}
+.ck.dis{opacity:.6}
+.card.tap:active{background:var(--tint)}
+.card .chip .chip{margin:0}
+</style>
+</head>
+<body>
+<div id="app"><div class="empty">กำลังโหลด…</div></div>
+<script>
+(function () {
+'use strict';
+var KEY = 'leave_token_v1';
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function msg(e) { return String((e && e.message) || e || 'เกิดข้อผิดพลาด').replace(/^Error:\s*/, ''); }
+function getTok() { try { return localStorage.getItem(KEY) || sessionStorage.getItem(KEY); } catch (e) { return null; } }
+function setTok(t) { try { localStorage.setItem(KEY, t); } catch (e) {} try { sessionStorage.setItem(KEY, t); } catch (e) {} }
+function delTok() { try { localStorage.removeItem(KEY); } catch (e) {} try { sessionStorage.removeItem(KEY); } catch (e) {} }
+function deviceName() {
+  var u = navigator.userAgent || '';
+  var os = /iPhone|iPad/.test(u) ? 'iOS' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'อุปกรณ์';
+  var br = /Line\//.test(u) ? 'LINE' : /Edg\//.test(u) ? 'Edge' : /Chrome\//.test(u) ? 'Chrome' : /Safari\//.test(u) ? 'Safari' : /Firefox\//.test(u) ? 'Firefox' : 'เบราว์เซอร์';
+  return os + ' · ' + br;
+}
+
+var S = { token: null, me: null, cfg: {}, data: null, secId: null, view: 'tick', att: null, marks: {}, busy: false };
+var L = { step: 1, email: '', minutes: 10 };
+
+/*API_IMPL*/
+var API_URL = (window.LEAVE_CONFIG || {}).API_URL || '';
+function api(name) {
+  var args = [].slice.call(arguments, 1);
+  return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'api', fn: name, args: args }), redirect: 'follow' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.error || 'เกิดข้อผิดพลาด'); return j.data; });
+}
+/*END_API_IMPL*/
+function call(name) {
+  var args = [name, S.token].concat([].slice.call(arguments, 1));
+  return api.apply(null, args).catch(function (e) {
+    if (/AUTH_REQUIRED/.test(msg(e))) dropSession('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่');
+    throw e;
+  });
+}
+function dropSession(note) {
+  delTok(); S.token = null; S.me = null; S.data = null; L.step = 1;
+  render();
+  if (note) toast(note, true);
+}
+
+var tt;
+function toast(t, err) {
+  var el = $('.toast'); if (el) el.remove();
+  el = document.createElement('div'); el.className = 'toast' + (err ? ' err' : ''); el.textContent = t;
+  document.body.appendChild(el);
+  clearTimeout(tt); tt = setTimeout(function () { el.remove(); }, err ? 4500 : 2500);
+}
+function confirmBox(text, okLabel) {
+  return new Promise(function (res) {
+    var ov = document.createElement('div'); ov.className = 'ov';
+    ov.innerHTML = '<div class="sheet"><p>' + esc(text) + '</p><div class="acts"><button class="btn ghost" id="no">ยกเลิก</button><button class="btn" id="yes">' + esc(okLabel || 'ตกลง') + '</button></div></div>';
+    document.body.appendChild(ov);
+    $('#no', ov).onclick = function () { ov.remove(); res(false); };
+    $('#yes', ov).onclick = function () { ov.remove(); res(true); };
+  });
+}
+
+var TH_DAY = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
+var TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+function fmtDate(s) {
+  var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return s;
+  var d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return TH_DAY[d.getUTCDay()] + ' ' + (+m[3]) + ' ' + TH_MON[+m[2] - 1] + ' ' + (+m[1] + 543);
+}
+function fmtStamp(s) { var m = String(s).match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/); return m ? fmtDate(m[1]) + ' ' + m[2] + ' น.' : s; }
+
+/* ---------- เปลือกหน้า ---------- */
+function shell(inner, dock) {
+  var home = S.me && S.me.role === 'teacher' && !S.hubFlag; S.hubFlag = false;
+  $('#app').innerHTML =
+    '<div class="top"><div class="top-in">' + (home ? '<button class="homebtn" id="home" aria-label="หน้าหลัก" title="หน้าหลัก">🏠</button>' : '') + '<div class="brand"><b>' + (S.me && S.me.role === 'teacher' ? 'Classroom – อาจารย์' : 'Classroom – นักศึกษา') + '</b><span>' + esc(S.data ? S.data.term.name : 'ภาควิชานิเทศศาสตร์ มรภ.เชียงใหม่') + '</span></div>' +
+    '<div class="who"><button class="who-btn" id="who">' + esc(S.me.name) + '</button><div class="menu hide" id="menu">' +
+    '<div class="info"><b>' + esc(S.me.name) + '</b>' + esc(S.me.email) + '</div><button id="out">ออกจากระบบ</button></div></div></div></div>' +
+    '<div class="wrap">' + inner + '</div>' + (dock ? '<div class="dock"><div class="dock-in">' + dock + '</div></div>' : '');
+  if (home) $('#home').onclick = renderHub;
+  $('#who').onclick = function (e) { e.stopPropagation(); $('#menu').classList.toggle('hide'); };
+  document.onclick = function () { var m = $('#menu'); if (m) m.classList.add('hide'); };
+  $('#out').onclick = function () { call('api_logout').catch(function () {}).then(function () { dropSession('ออกจากระบบแล้ว'); }); };
+}
+
+/* ---------- ล็อกอิน ---------- */
+function renderLogin() {
+  var s1 = '<form id="f1" autocomplete="on"><div class="field"><label>อีเมลผู้สอน</label>' +
+    '<input class="in" type="email" name="email" autocomplete="email" inputmode="email" required placeholder="name@g.cmru.ac.th"></div>' +
+    '<button class="btn" id="go">ส่งรหัส OTP</button><p class="hint" style="margin-top:12px;text-align:center">ใช้อีเมลที่ภาควิชาลงทะเบียนไว้ให้</p></form>';
+  var s2 = '<form id="f2" autocomplete="off"><p class="hint" style="text-align:center;margin-bottom:12px">ถ้าอีเมล <b id="em"></b> ลงทะเบียนไว้ ระบบส่งรหัส 6 หลักไปให้แล้ว<br>รหัสใช้ได้ ' + L.minutes + ' นาที</p>' +
+    '<input class="in otp" name="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="••••••" required>' +
+    '<button class="btn" id="go" style="margin-top:12px">เข้าสู่ระบบ</button>' +
+    '<div class="links"><button type="button" id="back">เปลี่ยนอีเมล</button><button type="button" id="again">ขอรหัสใหม่</button></div></form>';
+  $('#app').innerHTML = '<div class="login"><div class="login-card"><h1>Classroom</h1>' +
+    '<p class="muted">ภาควิชานิเทศศาสตร์ คณะวิทยาการจัดการ<br>มหาวิทยาลัยราชภัฏเชียงใหม่</p><div class="hbar"></div>' + (L.step === 1 ? s1 : s2) + '</div></div>';
+  if (L.step === 1) {
+    var f1 = $('#f1'); f1.email.value = L.email;
+    f1.onsubmit = function (e) { e.preventDefault(); sendOtp(f1.email.value); };
+  } else {
+    var f2 = $('#f2'); $('#em').textContent = L.email;
+    f2.onsubmit = function (e) {
+      e.preventDefault();
+      var b = $('#go'); b.disabled = true; b.textContent = 'กำลังตรวจสอบ…';
+      api('api_verifyOtp', L.email, f2.code.value, deviceName()).then(function (r) {
+        setTok(r.token); S.token = r.token; S.me = r.user; S.cfg = r.config;
+        enterApp();
+      }).catch(function (err) { toast(msg(err), true); b.disabled = false; b.textContent = 'เข้าสู่ระบบ'; f2.code.select(); });
+    };
+    $('#back').onclick = function () { L.step = 1; renderLogin(); };
+    $('#again').onclick = function () { sendOtp(L.email); };
+  }
+}
+function sendOtp(email) {
+  var b = $('#go'); if (b) { b.disabled = true; b.textContent = 'กำลังส่งรหัส…'; }
+  L.email = String(email || '').trim().toLowerCase();
+  api('api_requestOtp', L.email).then(function (r) { L.step = 2; L.minutes = r.minutes || 10; renderLogin(); })
+    .catch(function (err) { toast(msg(err), true); if (b) { b.disabled = false; b.textContent = L.step === 1 ? 'ส่งรหัส OTP' : 'เข้าสู่ระบบ'; } });
+}
+
+/* ---------- หน้ารายวิชา ---------- */
+function loadHome() {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลดรายวิชา…</div>';
+  call('api_mySections').then(function (d) { S.data = d; S.secId = null; renderHome(); })
+    .catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { $('#app').innerHTML = '<div class="empty">' + esc(msg(e)) + '<br><br><button class="btn" id="re">ลองใหม่</button></div>'; $('#re').onclick = loadHome; } });
+}
+function progress(sec) {
+  var due = sec.weeks.filter(function (w) { return w.eligible; });
+  return { done: due.filter(function (w) { return w.checked; }).length, due: due.length };
+}
+function renderHome() {
+  var cards = S.data.sections.map(function (s) {
+    var p = progress(s);
+    return '<div class="card"><div class="row"><b>' + esc(s.course_code) + '</b><span class="chip">Section ' + esc(s.section_no) + '</span></div>' +
+      '<div>' + esc(s.name_th) + '</div>' +
+      '<div class="muted" style="font-size:14px">' + esc([s.day, s.start && s.end ? s.start + '–' + s.end : '', s.room ? 'ห้อง ' + s.room : '', s.students + ' คน'].filter(Boolean).join(' · ')) + '</div>' +
+      '<div class="row" style="margin-top:10px"><span class="chip ' + (p.done < p.due ? 'warn' : 'ok') + '">เช็กแล้ว ' + p.done + '/' + p.due + ' สัปดาห์</span>' +
+      '<span class="acts"><button class="btn small ghost" data-a="' + esc(s.section_id) + '">งาน</button> <button class="btn small ghost" data-t="' + esc(s.section_id) + '">ตาราง</button> <button class="btn small ghost" data-l="' + esc(s.section_id) + '">ใบลา' + (s.pending_leaves ? ' <span class="chip warn">' + s.pending_leaves + '</span>' : '') + '</button> ' +
+      '<button class="btn small" data-s="' + esc(s.section_id) + '">เช็กชื่อ</button></span></div></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="hb">‹ กลับ</button><h2>รายวิชาที่สอน</h2><button class="btn small" id="addc">+ เพิ่มรายวิชา</button></div>' +
+    (cards || '<div class="empty">ยังไม่มีรายวิชาที่คุณสอนในภาคเรียนนี้<br>กรุณาติดต่อเจ้าหน้าที่ภาควิชา</div>'));
+  $$('[data-s]').forEach(function (b) { b.onclick = function () { S.secId = b.getAttribute('data-s'); renderWeeks(); }; });
+  $$('[data-l]').forEach(function (b) { b.onclick = function () { S.secId = b.getAttribute('data-l'); openInbox(S.secId); }; });
+  $$('[data-a]').forEach(function (b) { b.onclick = function () { S.secId = b.getAttribute('data-a'); openAsgList(S.secId); }; });
+  $$('[data-t]').forEach(function (b) { b.onclick = function () { S.secId = b.getAttribute('data-t'); openWeekAdj(S.secId); }; });
+  $('#addc').onclick = openAdd;
+  $('#hb').onclick = renderHub;
+}
+
+/* ---------- เลือกสัปดาห์ ---------- */
+function curSec() { return S.data.sections.filter(function (s) { return s.section_id === S.secId; })[0]; }
+function renderWeeks() {
+  var s = curSec();
+  var rows = s.weeks.map(function (w) {
+    var tag, btn = '';
+    if (w.eligible) {
+      tag = w.checked ? '<span class="chip ok">เช็กแล้ว</span>' : '<span class="chip warn">ยังไม่เช็ก</span>';
+      btn = '<button class="btn small" data-w="' + w.week_no + '">' + (w.checked ? 'แก้ไข' : 'เช็กชื่อ') + '</button>';
+    } else if (w.status === 'ปกติ' || w.status === 'สอนเสริม') tag = '<span class="chip gray">ยังไม่ถึงวัน</span>';
+    else tag = '<span class="chip gray">' + esc(w.status) + '</span>';
+    return '<div class="week' + (w.eligible ? '' : ' off') + '"><span class="no">สัปดาห์ ' + w.week_no + '</span>' +
+      '<span class="d">' + esc(fmtDate(w.date)) + (w.note ? ' · ' + esc(w.note) : '') + '</span>' + tag + btn + '</div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(s.course_code) + ' · Section ' + esc(s.section_no) + '</h2></div>' +
+    '<div class="sub">' + esc(s.name_th) + '</div>' +
+    '<button class="btn ghost full" id="lv" style="margin-bottom:12px">ใบลา / เปิดให้ลาย้อนหลัง' + (s.pending_leaves ? ' · รอพิจารณา ' + s.pending_leaves : '') + '</button>' + (rows || '<div class="empty">ยังไม่มีสัปดาห์เรียน กรุณาติดต่อเจ้าหน้าที่</div>'));
+  $('#bk').onclick = renderHome;
+  $('#lv').onclick = function () { openInbox(s.section_id); };
+  $$('[data-w]').forEach(function (b) { b.onclick = function () { openAtt(+b.getAttribute('data-w')); }; });
+}
+
+/* ---------- เช็กชื่อ ---------- */
+function openAtt(weekNo) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลดรายชื่อ…</div>';
+  call('api_roster', S.secId, weekNo).then(function (r) {
+    S.att = r; S.marks = {};
+    r.students.forEach(function (st) { S.marks[st.student_id] = st.status; });
+    renderAtt();
+  }).catch(function (e) { toast(msg(e), true); if (S.data) renderWeeks(); });
+}
+function counts() {
+  var c = { 'มา': 0, 'ขาด': 0, 'ลา': 0, 'สาย': 0, '': 0 };
+  S.att.students.forEach(function (st) { c[S.marks[st.student_id] || '']++; });
+  return c;
+}
+function renderAtt() {
+  var s = curSec(), a = S.att, c = counts();
+  var info = a.checked ? '<div class="notice">เช็กชื่อแล้วเมื่อ ' + esc(fmtStamp(a.marked_at)) + (a.marked_by ? ' โดย ' + esc(a.marked_by) : '') + ' · แก้ไขแล้วกดยืนยันอีกครั้งเพื่อบันทึก</div>' : '';
+  var list;
+  if (S.view === 'tick') {
+    list = a.students.map(function (st) {
+      var v = S.marks[st.student_id] || '', on = v === 'มา';
+      var tag = v && !on ? '<span class="chip ' + (v === 'ลา' ? '' : v === 'ขาด' ? 'err' : 'warn') + '">' + esc(v) + (v === 'ลา' && st.preset === 'ลา' ? ' (อนุญาตแล้ว)' : '') + '</span>' : '';
+      return '<div class="st"><button class="box' + (on ? ' on' : '') + '" data-t="' + esc(st.student_id) + '" aria-label="มา">' + (on ? '✓' : '') + '</button>' +
+        '<div class="nm"><b>' + esc(st.name) + '</b><span>' + esc(st.student_id) + '</span></div>' + tag + '</div>';
+    }).join('');
+  } else {
+    list = a.students.map(function (st) {
+      var v = S.marks[st.student_id] || '';
+      return '<div class="st col"><div class="top2"><b>' + esc(st.name) + '</b><span>' + esc(st.student_id) + '</span></div><div class="opts">' +
+        ['มา', 'ขาด', 'ลา', 'สาย'].map(function (o, i) { return '<button class="s' + (i + 1) + (v === o ? ' on' : '') + '" data-o="' + o + '" data-i="' + esc(st.student_id) + '">' + o + '</button>'; }).join('') + '</div></div>';
+    }).join('');
+  }
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>เช็กชื่อ</h2></div>' +
+    '<div class="sub">' + esc(s.course_code) + ' · Section ' + esc(s.section_no) + ' · สัปดาห์ ' + a.week_no + ' (' + esc(fmtDate(a.date)) + ')</div>' + info +
+    '<div class="seg"><button data-v="tick" class="' + (S.view === 'tick' ? 'on' : '') + '">Tick Box</button><button data-v="status" class="' + (S.view === 'status' ? 'on' : '') + '">รายชื่อ + สถานะ</button></div>' +
+    '<div class="sumline"><span>มา ' + c['มา'] + ' · ขาด ' + c['ขาด'] + ' · ลา ' + c['ลา'] + ' · สาย ' + c['สาย'] + ' · ยังไม่เช็ก ' + c[''] + ' (จาก ' + a.students.length + ' คน)</span>' +
+    (S.view === 'tick' ? '<button id="all">ติ๊กมาทั้งหมด</button>' : '') + '</div>' +
+    (list || '<div class="empty">ยังไม่มีนักศึกษาลงทะเบียนใน section นี้<br>กรุณาติดต่อเจ้าหน้าที่ภาควิชา</div>'),
+    a.students.length ? '<button class="btn full" id="ok">ยืนยันการเช็กชื่อ</button>' : '');
+
+  $('#bk').onclick = renderWeeks;
+  $$('[data-v]').forEach(function (b) { b.onclick = function () { S.view = b.getAttribute('data-v'); renderAtt(); }; });
+  $$('[data-t]').forEach(function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute('data-t'), st = a.students.filter(function (x) { return x.student_id === id; })[0];
+      S.marks[id] = S.marks[id] === 'มา' ? (st.preset || '') : 'มา'; renderAtt();
+    };
+  });
+  $$('[data-o]').forEach(function (b) {
+    b.onclick = function () {
+      var id = b.getAttribute('data-i'), o = b.getAttribute('data-o');
+      S.marks[id] = S.marks[id] === o ? '' : o; renderAtt();
+    };
+  });
+  if ($('#all')) $('#all').onclick = function () {
+    a.students.forEach(function (st) { if (st.preset !== 'ลา') S.marks[st.student_id] = 'มา'; }); renderAtt();
+  };
+  if ($('#ok')) $('#ok').onclick = confirmSave;
+}
+function confirmSave() {
+  if (S.busy) return;
+  var un = counts()[''];
+  var go = un ? confirmBox('ยังไม่ได้เช็ก ' + un + ' คน จะบันทึกเป็น "ขาด" ยืนยันหรือไม่?', 'ยืนยัน') : Promise.resolve(true);
+  go.then(function (okay) {
+    if (!okay) return;
+    var marks = S.att.students.map(function (st) { return { student_id: st.student_id, status: S.marks[st.student_id] || 'ขาด' }; });
+    S.busy = true; var b = $('#ok'); if (b) { b.disabled = true; b.textContent = 'กำลังบันทึก…'; }
+    call('api_saveAttendance', S.secId, S.att.week_no, marks).then(function (r) {
+      S.busy = false;
+      toast('บันทึกแล้ว · มา ' + r.count['มา'] + ' ขาด ' + r.count['ขาด'] + ' ลา ' + r.count['ลา'] + ' สาย ' + r.count['สาย']);
+      return call('api_mySections').then(function (d) { S.data = d; renderWeeks(); });
+    }).catch(function (e) { S.busy = false; toast(msg(e), true); renderAtt(); });
+  });
+}
+
+/* ====================== ใบลา: นักศึกษา ====================== */
+var SV = { courses: null, cd: null, hist: [], tab: 'weeks', form: null };
+function stChip(st) { return st === 'อนุญาต' ? 'ok' : st === 'ไม่อนุญาต' ? 'err' : st === 'ยกเลิก' ? 'gray' : 'warn'; }
+function attChip(a) { return a === 'มา' ? 'ok' : a === 'ขาด' ? 'err' : a === 'สาย' ? 'warn' : ''; }
+function flagChips(flags, forTeacher) {
+  return (flags || []).filter(function (f) { return forTeacher || f === 'ย้อนหลัง'; }).map(function (f) {
+    return '<span class="chip ' + (f === 'เกินโควตา' ? 'err' : f === 'ยกเลิกหลังอนุญาต' ? 'gray' : 'warn') + '">' + esc(f) + '</span>';
+  }).join(' ');
+}
+function retryBox(fn) {
+  $('#app').innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ<br><br><button class="btn" id="re">ลองใหม่</button></div>';
+  $('#re').onclick = fn;
+}
+function renderStudent() { loadCourses(); }
+function loadCourses() {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลดรายวิชา…</div>';
+  call('api_myCourses').then(function (d) { SV.courses = d; renderCourses(); })
+    .catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) retryBox(loadCourses); });
+}
+function whenLine(c) { return [c.day, c.start && c.end ? c.start + '–' + c.end : '', c.room ? 'ห้อง ' + c.room : ''].filter(Boolean).join(' · '); }
+function renderCourses() {
+  var cards = SV.courses.courses.map(function (c) {
+    return '<div class="card tap" data-c="' + esc(c.section_id) + '"><div class="row"><b>' + esc(c.course_code) + ' · กลุ่ม ' + esc(c.section_no) + '</b>' +
+      '<span class="chip ' + (c.quota_used >= c.quota_total ? 'warn' : '') + '">ลาแล้ว ' + c.quota_used + '/' + c.quota_total + '</span></div>' + (c.todo ? '<div class="chips"><span class="chip warn">งานค้างส่ง ' + c.todo + '</span></div>' : '') +
+      '<div>' + esc(c.name_th) + '</div><div class="muted" style="font-size:14px">' + esc(whenLine(c)) + '</div>' +
+      '<div class="muted" style="font-size:14px">' + esc(c.teachers.join(', ')) + '</div></div>';
+  }).join('');
+  shell('<div class="bar"><h2>รายวิชาของฉัน</h2></div><div class="sub">' + esc(S.me.name) + ' · ' + esc(S.me.student_id) + '</div>' +
+    (cards || '<div class="empty">ยังไม่พบรายวิชาที่คุณลงทะเบียนในภาคเรียนนี้<br>หากข้อมูลไม่ถูกต้อง กรุณาติดต่อเจ้าหน้าที่ภาควิชา</div>') +
+    '<p class="hint">โควตาการลา = 20% ของจำนวนสัปดาห์เรียน (ลาไปราชการไม่นับโควตา)</p>');
+  $$('[data-c]').forEach(function (b) { b.onclick = function () { openCourse(b.getAttribute('data-c'), 'weeks'); }; });
+}
+function openCourse(sid, tab) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  Promise.all([call('api_courseDetail', sid), call('api_myLeaves', sid)]).then(function (r) {
+    SV.cd = r[0]; SV.hist = r[1]; SV.tab = tab || 'weeks'; SV.asg = null; SV.asgTodo = 0;
+    if (SV.tab === 'asg') loadAsg(); else { renderCourse(); call('api_myAssignments', sid).then(function (a) { SV.asg = a.assignments; SV.asgTodo = a.assignments.filter(function (x) { return x.state === 'ยังไม่ส่ง'; }).length; if (SV.tab === 'weeks') renderCourse(); }).catch(function () {}); }
+  }).catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { toast(msg(e), true); renderCourses(); } });
+}
+function renderCourse() {
+  var c = SV.cd, sm = c.summary;
+  var head = '<div class="card"><b style="color:var(--navy)">สรุปของฉัน</b><div class="chips">' +
+    '<span class="chip ok">มา ' + sm['มา'] + '</span><span class="chip warn">สาย ' + sm['สาย'] + '</span><span class="chip">ลา ' + sm['ลา'] + '</span><span class="chip err">ขาด ' + sm['ขาด'] + '</span></div>' +
+    '<div class="hint">ลาแล้ว ' + c.quota_used + ' จากโควตา ' + c.quota_total + ' ครั้ง · การลาเป็นการแจ้งผู้สอน ผู้สอนเป็นผู้พิจารณา</div></div>';
+  var tabs = '<div class="seg"><button data-tab="weeks" class="' + (SV.tab === 'weeks' ? 'on' : '') + '">สัปดาห์</button><button data-tab="hist" class="' + (SV.tab === 'hist' ? 'on' : '') + '">ประวัติการลา' + (SV.hist.length ? ' (' + SV.hist.length + ')' : '') + '</button><button data-tab="asg" class="' + (SV.tab === 'asg' ? 'on' : '') + '">งาน' + (SV.asgTodo ? ' (' + SV.asgTodo + ')' : '') + '</button></div>';
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(c.course_code) + ' · กลุ่ม ' + esc(c.section_no) + '</h2></div>' +
+    '<div class="sub">' + esc(c.name_th) + '<br>' + esc(whenLine(c)) + '</div>' + head + tabs + (SV.tab === 'weeks' ? weeksHtml() : SV.tab === 'hist' ? histHtml() : asgHtml()));
+  $('#bk').onclick = renderCourses;
+  $$('[data-tab]').forEach(function (b) { b.onclick = function () { SV.tab = b.getAttribute('data-tab'); if (SV.tab === 'asg') loadAsg(); else renderCourse(); }; });
+  $$('[data-sub]').forEach(function (b) { b.onclick = function () { openSubmit(b.getAttribute('data-sub')); }; });
+  $$('[data-new]').forEach(function (b) { b.onclick = function () { openForm(+b.getAttribute('data-new'), null); }; });
+  $$('[data-edit]').forEach(function (b) { b.onclick = function () { openForm(+b.getAttribute('data-week'), b.getAttribute('data-edit')); }; });
+  $$('[data-cancel]').forEach(function (b) { b.onclick = function () { doCancel(b.getAttribute('data-cancel')); }; });
+  $$('[data-img]').forEach(function (b) { b.onclick = function () { showImg(b.getAttribute('data-img'), b.parentNode); }; });
+}
+function weeksHtml() {
+  return SV.cd.weeks.map(function (w) {
+    var right = '', cls = '';
+    if (!w.is_class) { right = '<span class="chip gray">' + esc(w.status) + '</span>'; cls = ' off'; }
+    else {
+      if (w.att) right += '<span class="chip ' + attChip(w.att) + '">' + esc(w.att) + '</span> ';
+      if (w.leave) {
+        right += '<span class="chip ' + stChip(w.leave.status) + '">ลา: ' + esc(w.leave.status) + '</span>';
+        if (w.leave.can_edit) right += ' <button class="btn small ghost" data-edit="' + esc(w.leave.request_id) + '" data-week="' + w.week_no + '">แก้ไข</button>';
+      }
+      if (w.available) right += ' <button class="btn small" data-new="' + w.week_no + '">ส่งใบลา</button>';
+      else if (!w.leave && !w.att) right += w.opens_on ? '<span class="chip gray">เปิดส่งได้ ' + esc(fmtDate(w.opens_on)) + '</span>' : '<span class="chip gray">ปิดรับใบลา</span>';
+    }
+    return '<div class="week' + cls + '"><div class="wk"><b>สัปดาห์ ' + w.week_no + '</b><div class="d">' + esc(fmtDate(w.date)) + (w.granted && w.available ? ' · ผู้สอนเปิดให้ส่งย้อนหลัง' : '') + (w.note ? ' · ' + esc(w.note) : '') + '</div></div><div class="act">' + right + '</div></div>';
+  }).join('') || '<div class="empty">ยังไม่มีสัปดาห์เรียน</div>';
+}
+function histHtml() {
+  if (!SV.hist.length) return '<div class="empty">ยังไม่เคยส่งใบลาในรายวิชานี้</div>';
+  return SV.hist.map(function (h) {
+    return '<div class="card"><div class="row"><b>สัปดาห์ ' + h.week_no + ' · ' + esc(h.type) + '</b><span class="chip ' + stChip(h.status) + '">' + esc(h.status) + '</span></div>' +
+      '<div class="muted" style="font-size:13.5px">' + esc(fmtDate(h.date)) + ' · ส่งเมื่อ ' + esc(fmtStamp(h.submitted_at)) + '</div>' +
+      '<div class="chips">' + (h.orig_type !== h.type ? '<span class="chip">ผู้สอนเปลี่ยนจาก ' + esc(h.orig_type) + '</span>' : '') + (!h.counts_quota && h.status !== 'ไม่อนุญาต' && h.status !== 'ยกเลิก' ? '<span class="chip">ไม่นับโควตา</span>' : '') + flagChips(h.backdated ? ['ย้อนหลัง'] : []) + '</div>' +
+      '<div style="margin-top:4px">' + esc(h.reason) + '</div>' +
+      (h.teacher_note ? '<div class="notice" style="margin-top:8px">หมายเหตุผู้สอน: ' + esc(h.teacher_note) + '</div>' : '') +
+      (h.has_file ? '<div style="margin-top:6px"><button class="btn small ghost" data-img="' + esc(h.request_id) + '">ดูรูปที่แนบ</button></div>' : '') +
+      (h.can_edit ? '<div class="two"><button class="btn ghost" data-edit="' + esc(h.request_id) + '" data-week="' + h.week_no + '">แก้ไข</button><button class="btn ghost danger" data-cancel="' + esc(h.request_id) + '">ยกเลิกใบลา</button></div><div class="hint">แก้ไขหรือยกเลิกได้จนถึงก่อนคาบเรียนเริ่ม</div>' : '') + '</div>';
+  }).join('');
+}
+function showImg(reqId, box) {
+  if (box.querySelector('img')) { box.querySelector('img').remove(); return; }
+  call('api_attachment', reqId).then(function (r) {
+    var im = document.createElement('img'); im.src = 'data:' + r.mime + ';base64,' + r.data; im.className = 'att'; box.appendChild(im);
+  }).catch(function (e) { toast(msg(e), true); });
+}
+function doCancel(id) {
+  confirmBox('ยกเลิกใบลานี้ใช่หรือไม่?', 'ยกเลิกใบลา').then(function (y) {
+    if (!y) return;
+    call('api_cancelLeave', id).then(function () { toast('ยกเลิกใบลาแล้ว'); openCourse(SV.cd.section_id, 'hist'); })
+      .catch(function (e) { toast(msg(e), true); openCourse(SV.cd.section_id, 'hist'); });
+  });
+}
+
+/* ---- ฟอร์มส่ง/แก้ไขใบลา ---- */
+function readImage(file) {
+  return new Promise(function (res, rej) {
+    var fr = new FileReader();
+    fr.onerror = function () { rej(new Error('อ่านไฟล์ไม่ได้')); };
+    fr.onload = function () {
+      var im = new Image();
+      im.onerror = function () { rej(new Error('ไฟล์นี้ไม่ใช่รูปภาพ')); };
+      im.onload = function () {
+        var k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.8));
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+function openForm(weekNo, reqId) {
+  var w = SV.cd.weeks.filter(function (x) { return x.week_no === weekNo; })[0];
+  var ex = reqId ? SV.hist.filter(function (h) { return h.request_id === reqId; })[0] : null;
+  var types = w.types.length ? w.types : (ex ? ['ลากิจ', 'ลาป่วย'].filter(function (t) { return t === ex.orig_type; }) : []);
+  var first = ex && types.indexOf(ex.orig_type) >= 0 ? ex.orig_type : types[0] || '';
+  SV.form = { week: w, ex: ex, types: types, type: first, reason: ex ? ex.reason : '', file: null, removeFile: false, busy: false };
+  renderForm();
+}
+function renderForm() {
+  var f = SV.form, c = SV.cd, w = f.week;
+  var tr = ['ลากิจ', 'ลาป่วย'].map(function (t) {
+    var en = f.types.indexOf(t) >= 0, on = f.type === t;
+    var sub = t === 'ลากิจ' ? 'ส่งได้ก่อนคาบเริ่ม' : 'ส่งหลังคาบได้ไม่เกิน 48 ชม.';
+    return '<button type="button" class="rad' + (on ? ' on' : '') + '"' + (en ? '' : ' disabled') + ' data-type="' + t + '"><b>' + t + '</b><span>' + (en ? sub : 'ส่งไม่ได้แล้ว') + '</span></button>';
+  }).join('');
+  var fileBox = f.file ? '<img class="att" src="' + f.file + '"><div><button type="button" class="btn small ghost" id="rmf">ลบรูป</button></div>'
+    : (f.ex && f.ex.has_file && !f.removeFile ? '<div class="hint">มีรูปแนบอยู่แล้ว · เลือกรูปใหม่เพื่อแทนที่ หรือ <button type="button" class="lnk" id="rmold">ลบรูปเดิม</button></div>' : '');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + (f.ex ? 'แก้ไขใบลา' : 'ส่งใบลา') + '</h2></div>' +
+    '<div class="card"><b style="color:var(--navy)">สัปดาห์ ' + w.week_no + ' · ' + esc(fmtDate(w.date)) + '</b><div class="muted" style="font-size:14px">' + esc(c.course_code) + ' · กลุ่ม ' + esc(c.section_no) +
+    (w.start_at ? ' · คาบเริ่ม ' + esc(w.start_at.slice(11)) + ' น.' : '') + '</div><div class="muted" style="font-size:14px">ลาแล้ว ' + c.quota_used + ' จากโควตา ' + c.quota_total + ' ครั้ง</div>' +
+    (w.granted ? '<div class="chips"><span class="chip warn">ผู้สอนเปิดให้ส่งย้อนหลัง</span></div>' : '') + '</div>' +
+    (f.ex && f.ex.status === 'อนุญาต' ? '<div class="notice">ใบลานี้ผู้สอนอนุญาตแล้ว หากแก้ไข สถานะจะกลับเป็น "รอพิจารณา"</div>' : '') +
+    '<div class="field"><label>ประเภทการลา</label><div class="rads">' + tr + '</div></div>' +
+    '<div class="field"><label for="rs">เหตุผล</label><textarea id="rs" class="in" rows="4" maxlength="500" placeholder="พิมพ์เหตุผลการลา">' + esc(f.reason) + '</textarea></div>' +
+    '<div class="field"><label>แนบรูป (ไม่บังคับ)</label><input type="file" id="fl" accept="image/*"><div id="fb">' + fileBox + '</div>' +
+    '<div class="hint">เช่น ใบรับรองแพทย์ หนังสือราชการ · ผู้สอนของวิชานี้เท่านั้นที่เปิดดูได้</div></div>' +
+    '<div class="hint">การลาเป็นการแจ้งผู้สอน ผู้สอนเป็นผู้พิจารณา</div>',
+    '<button class="btn full" id="go"' + (f.type ? '' : ' disabled') + '>' + (f.ex ? 'บันทึกการแก้ไข' : 'ส่งใบลา') + '</button>');
+  $('#bk').onclick = renderCourse;
+  $$('[data-type]').forEach(function (b) { b.onclick = function () { if (!b.disabled) { f.type = b.getAttribute('data-type'); f.reason = $('#rs').value; renderForm(); } }; });
+  $('#rs').oninput = function () { f.reason = this.value; };
+  $('#fl').onchange = function () {
+    var file = this.files && this.files[0]; if (!file) return; f.reason = $('#rs').value;
+    readImage(file).then(function (d) { f.file = d; renderForm(); }).catch(function (e) { toast(msg(e), true); });
+  };
+  if ($('#rmf')) $('#rmf').onclick = function () { f.reason = $('#rs').value; f.file = null; renderForm(); };
+  if ($('#rmold')) $('#rmold').onclick = function () { f.reason = $('#rs').value; f.removeFile = true; renderForm(); };
+  $('#go').onclick = submitForm;
+}
+function submitForm() {
+  var f = SV.form; if (f.busy) return;
+  f.reason = $('#rs').value;
+  if (!f.reason.trim()) return toast('กรุณากรอกเหตุผลการลา', true);
+  f.busy = true; var b = $('#go'); b.disabled = true; b.textContent = 'กำลังบันทึก…';
+  var file = f.file ? { mime: 'image/jpeg', data: f.file.split(',')[1] } : null;
+  var p = f.ex ? call('api_updateLeave', f.ex.request_id, { type: f.type, reason: f.reason, file: file, removeFile: f.removeFile })
+    : call('api_submitLeave', { section_id: SV.cd.section_id, week_no: f.week.week_no, type: f.type, reason: f.reason, file: file });
+  p.then(function () { toast(f.ex ? 'บันทึกการแก้ไขแล้ว' : 'ส่งใบลาแล้ว รอผู้สอนพิจารณา'); openCourse(SV.cd.section_id, 'hist'); })
+    .catch(function (e) { f.busy = false; toast(msg(e), true); renderForm(); });
+}
+
+/* ====================== ใบลา: ผู้สอน ====================== */
+var TV = { inbox: null, detail: null, grant: null, gsel: { student: '', weeks: {} } };
+function openInbox(sid) {
+  S.secId = sid || S.secId; $('#app').innerHTML = '<div class="empty">กำลังโหลดใบลา…</div>';
+  call('api_leaveInbox', S.secId).then(function (d) { TV.inbox = d; renderInbox(); })
+    .catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { toast(msg(e), true); renderHome(); } });
+}
+function renderInbox() {
+  var d = TV.inbox;
+  var rows = d.requests.map(function (r) {
+    return '<div class="card tap" data-r="' + esc(r.request_id) + '"><div class="row"><b>' + esc(r.name || r.student_id) + '</b><span class="chip ' + stChip(r.status) + '">' + esc(r.status) + '</span></div>' +
+      '<div class="muted" style="font-size:14px">' + esc(r.student_id) + ' · สัปดาห์ ' + r.week_no + ' (' + esc(fmtDate(r.date)) + ') · ' + esc(r.type) + '</div>' +
+      '<div class="chips">' + flagChips(r.flags, true) + (r.orig_type !== r.type ? '<span class="chip">เปลี่ยนจาก ' + esc(r.orig_type) + '</span>' : '') + '</div></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>ใบลา · ' + esc(d.course_code) + ' กลุ่ม ' + esc(d.section_no) + '</h2></div>' +
+    '<button class="btn ghost full" id="gr" style="margin-bottom:12px">เปิดให้ลาย้อนหลัง (รายคน)</button>' +
+    (rows || '<div class="empty">ยังไม่มีใบลาใน section นี้</div>'));
+  $('#bk').onclick = renderWeeks; $('#gr').onclick = function () { openGrant(d.section_id); };
+  $$('[data-r]').forEach(function (b) { b.onclick = function () { openDetail(b.getAttribute('data-r')); }; });
+}
+function openDetail(id) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_leaveDetail', id).then(function (r) { TV.detail = { r: r, type: r.type, note: '', busy: false }; renderDetail(); })
+    .catch(function (e) { toast(msg(e), true); openInbox(); });
+}
+function renderDetail() {
+  var D = TV.detail, r = D.r, pend = r.status === 'รอพิจารณา';
+  var types = ['ลากิจ', 'ลาป่วย', 'ลาไปราชการ'].map(function (t) {
+    return '<button type="button" class="rad' + (D.type === t ? ' on' : '') + '" data-ty="' + t + '"><b>' + t + '</b><span>' + (t === 'ลาไปราชการ' ? 'ไม่นับโควตา' : 'นับโควตา') + '</span></button>';
+  }).join('');
+  var decided = !pend ? '<div class="notice">' + esc(r.status) + (r.decided_by ? ' โดย ' + esc(r.decided_by) : '') + (r.decided_at ? ' · ' + esc(fmtStamp(r.decided_at)) : '') + (r.teacher_note ? '<br>หมายเหตุ: ' + esc(r.teacher_note) : '') + '</div>' : '';
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>พิจารณาใบลา</h2></div>' +
+    '<div class="card"><b style="color:var(--navy)">' + esc(r.student_id) + ' ' + esc(r.name) + '</b>' +
+    '<div class="muted" style="font-size:14px">สัปดาห์ ' + r.week_no + ' (' + esc(fmtDate(r.date)) + ') · ส่งเมื่อ ' + esc(fmtStamp(r.submitted_at)) + '</div>' +
+    '<div class="chips"><span class="chip">' + esc(r.type) + '</span><span class="chip ' + stChip(r.status) + '">' + esc(r.status) + '</span>' + flagChips(r.flags, true) + '</div>' +
+    '<div class="muted" style="font-size:14px;margin-top:6px">ลาแล้ว ' + r.quota_used + ' จากโควตา ' + r.quota_total + ' ครั้ง (ไม่นับลาไปราชการ)</div></div>' +
+    '<div class="card"><b>เหตุผล</b><div>' + esc(r.reason) + '</div>' + (r.has_file ? '<div style="margin-top:8px"><button class="btn small ghost" id="im">ดูรูปที่แนบ</button></div>' : '') + '</div>' + decided +
+    (pend ? '<div class="field"><label>ประเภทที่บันทึก (เปลี่ยนได้ เช่น เป็นลาไปราชการ)</label><div class="rads three">' + types + '</div></div>' +
+      '<div class="field"><label for="nt">หมายเหตุถึงนักศึกษา (ไม่บังคับ)</label><textarea id="nt" class="in" rows="2" maxlength="300">' + esc(D.note) + '</textarea></div>' +
+      '<div class="two"><button class="btn" id="ok">อนุญาต</button><button class="btn ghost danger" id="no">ไม่อนุญาต</button></div><div class="hint">ผู้สอนคนใดกดก่อน ผลเป็นที่สิ้นสุด</div>' : ''));
+  $('#bk').onclick = function () { openInbox(); };
+  if ($('#im')) $('#im').onclick = function () { showImg(r.request_id, $('#im').parentNode); };
+  $$('[data-ty]').forEach(function (b) { b.onclick = function () { D.note = $('#nt').value; D.type = b.getAttribute('data-ty'); renderDetail(); }; });
+  if (pend) { $('#ok').onclick = function () { decide('อนุญาต'); }; $('#no').onclick = function () { decide('ไม่อนุญาต'); }; }
+}
+function decide(dec) {
+  var D = TV.detail; if (D.busy) return; D.busy = true; D.note = $('#nt').value;
+  call('api_decideLeave', D.r.request_id, dec, D.type, D.note).then(function (r) {
+    toast(dec === 'อนุญาต' ? 'อนุญาตแล้ว' : 'บันทึกว่าไม่อนุญาตแล้ว');
+    call('api_mySections').then(function (d) { S.data = d; }).catch(function () {}).then(function () { openInbox(); });
+  }).catch(function (e) { D.busy = false; toast(msg(e), true); openDetail(D.r.request_id); });
+}
+function openGrant(sid) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_grantList', sid).then(function (d) { TV.grant = d; TV.gsel = { student: '', weeks: {} }; renderGrant(); })
+    .catch(function (e) { toast(msg(e), true); openInbox(sid); });
+}
+function renderGrant() {
+  var g = TV.grant, sel = TV.gsel;
+  var opts = '<option value="">เลือกนักศึกษา</option>' + g.students.map(function (s) { return '<option value="' + esc(s.student_id) + '"' + (sel.student === s.student_id ? ' selected' : '') + '>' + esc(s.student_id + ' ' + s.name) + '</option>'; }).join('');
+  var have = {}; g.grants.forEach(function (x) { if (x.student_id === sel.student) have[x.week_no] = true; });
+  var wks = g.weeks.map(function (w) {
+    var on = !!sel.weeks[w.week_no], dis = have[w.week_no];
+    return '<label class="ck' + (dis ? ' dis' : '') + '"><input type="checkbox" data-w="' + w.week_no + '"' + (on || dis ? ' checked' : '') + (dis ? ' disabled' : '') + '> สัปดาห์ ' + w.week_no + ' · ' + esc(fmtDate(w.date)) + (dis ? ' (เปิดไว้แล้ว)' : '') + '</label>';
+  }).join('');
+  var n = Object.keys(sel.weeks).filter(function (k) { return sel.weeks[k] && !have[k]; }).length;
+  var list = g.grants.map(function (x) {
+    return '<div class="card"><div class="row"><span><b>' + esc(x.student_id) + ' ' + esc(x.name) + '</b><br><span class="muted" style="font-size:13.5px">สัปดาห์ ' + x.week_no + ' · เปิดโดย ' + esc(x.granted_by) + ' · ' + esc(fmtStamp(x.granted_at)) + '</span></span>' +
+      '<button class="btn small ghost danger" data-rv="' + esc(x.student_id) + '|' + x.week_no + '">ปิด</button></div></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>เปิดให้ลาย้อนหลัง</h2></div>' +
+    '<div class="sub">' + esc(g.course_code) + ' กลุ่ม ' + esc(g.section_no) + ' · นักศึกษาจะเห็นสัปดาห์นั้นในฟอร์มส่งใบลา และใบลาจะติดป้าย "ย้อนหลัง"</div>' +
+    '<div class="field"><label>นักศึกษา</label><select id="st" class="in">' + opts + '</select></div>' +
+    (sel.student ? '<div class="field"><label>สัปดาห์ที่เปิดให้</label>' + wks + '</div>' : '') +
+    '<button class="btn full" id="ok"' + (n ? '' : ' disabled') + '>เปิดให้ส่งใบลา ' + (n ? n + ' สัปดาห์' : '') + '</button>' +
+    '<h3 style="margin:18px 0 8px;font-size:15px;color:var(--navy)">เปิดไว้แล้ว</h3>' + (list || '<div class="hint">ยังไม่มี</div>'));
+  $('#bk').onclick = function () { openInbox(g.section_id); };
+  $('#st').onchange = function () { sel.student = this.value; sel.weeks = {}; renderGrant(); };
+  $$('[data-w]').forEach(function (c) { c.onchange = function () { sel.weeks[c.getAttribute('data-w')] = c.checked; renderGrant(); }; });
+  $('#ok').onclick = function () {
+    var ws = Object.keys(sel.weeks).filter(function (k) { return sel.weeks[k] && !have[k]; }).map(Number);
+    call('api_grantBackdate', g.section_id, sel.student, ws).then(function (r) { toast('เปิดให้แล้ว ' + r.added + ' สัปดาห์'); openGrant(g.section_id); })
+      .catch(function (e) { toast(msg(e), true); });
+  };
+  $$('[data-rv]').forEach(function (b) {
+    b.onclick = function () {
+      var p = b.getAttribute('data-rv').split('|');
+      confirmBox('ปิดสิทธิ์ลาย้อนหลังของนักศึกษาคนนี้ในสัปดาห์ ' + p[1] + '?', 'ปิดสิทธิ์').then(function (y) {
+        if (y) call('api_revokeGrant', g.section_id, p[0], +p[1]).then(function () { toast('ปิดสิทธิ์แล้ว'); openGrant(g.section_id); }).catch(function (e) { toast(msg(e), true); });
+      });
+    };
+  });
+}
+
+/* ====================== ขั้นที่ 6: งาน / รายวิชา / ตาราง ====================== */
+var AS = { list: null, form: null, grade: null, groups: null }, AD = { cat: null, f: null }, WK = { d: null, edit: null };
+function dtLocal(ms) { return new Date(ms + 7 * 3600000).toISOString().slice(0, 16); }
+function asgChip(st) { return st === 'ส่งแล้ว' ? 'ok' : st === 'ส่งช้า' ? 'warn' : st === 'ยังไม่ส่ง' ? 'warn' : 'gray'; }
+function asgPoint(v) { return v.score !== undefined ? '<div class="notice" style="background:#E3F4EC;border-color:#BFE3D0;color:#14573A;margin-top:8px"><b>คะแนน ' + v.score + ' / ' + v.max_score + '</b>' + (v.comment ? '<br>' + esc(v.comment) : '') + '</div>' : ''; }
+
+/* ---------- นักศึกษา ---------- */
+function loadAsg() {
+  call('api_myAssignments', SV.cd.section_id).then(function (a) { SV.asg = a.assignments; SV.asgTodo = a.assignments.filter(function (x) { return x.state === 'ยังไม่ส่ง'; }).length; SV.tab = 'asg'; renderCourse(); })
+    .catch(function (e) { toast(msg(e), true); });
+}
+function asgHtml() {
+  if (!SV.asg) return '<div class="empty">กำลังโหลดงาน…</div>';
+  if (!SV.asg.length) return '<div class="empty">ยังไม่มีงานที่ผู้สอนมอบหมาย</div>';
+  return SV.asg.map(function (v) {
+    return '<div class="card"><div class="row"><b>' + esc(v.title) + '</b><span class="chip ' + asgChip(v.state) + '">' + esc(v.state) + '</span></div>' +
+      '<div class="chips"><span class="chip">' + esc(v.kind) + '</span><span class="chip">เต็ม ' + v.max_score + '</span></div>' +
+      '<div class="muted" style="font-size:13.5px">ส่งภายใน ' + esc(fmtStamp(v.due + ':00')) + (v.reopened ? ' · ผู้สอนเปิดให้ส่งแล้ว' : '') + '</div>' +
+      (v.members.length ? '<div class="muted" style="font-size:13.5px">กลุ่ม ' + v.group_no + ': ' + esc(v.members.map(function (m) { return m.name || m.student_id; }).join(', ')) + '</div>' : '') +
+      (v.link ? '<div style="margin-top:6px;font-size:14px">ส่งแล้ว ' + esc(fmtStamp(v.submitted_at)) + (v.kind === 'กลุ่ม' ? ' โดย ' + esc(v.submitted_by) : '') + '</div>' : '') +
+      asgPoint(v) +
+      (v.can_submit ? '<div style="margin-top:8px"><button class="btn small" data-sub="' + esc(v.assignment_id) + '">' + (v.link ? 'ส่งลิงก์ใหม่ (แทนที่)' : 'ส่งงาน') + '</button></div>' :
+        v.state === 'ยังไม่จัดกลุ่ม' ? '<div class="hint" style="margin-top:6px">รอผู้สอนจัดกลุ่ม</div>' : v.state === 'หมดเวลา' ? '<div class="hint" style="margin-top:6px">หมดเวลาส่งแล้ว หากจำเป็นกรุณาติดต่อผู้สอน</div>' : '') + '</div>';
+  }).join('');
+}
+function openSubmit(aid) {
+  var v = SV.asg.filter(function (x) { return x.assignment_id === aid; })[0]; SV.sub = { v: v, busy: false, err: '' };
+  renderSubmit();
+}
+function renderSubmit() {
+  var s = SV.sub, v = s.v;
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>ส่งงาน</h2></div>' +
+    '<div class="card"><b style="color:var(--navy)">' + esc(v.title) + '</b><div class="muted" style="font-size:14px">' + esc(v.kind) + ' · เต็ม ' + v.max_score + ' · ส่งภายใน ' + esc(fmtStamp(v.due + ':00')) + '</div>' +
+    (v.description ? '<div style="margin-top:6px">' + esc(v.description) + '</div>' : '') + (v.kind === 'กลุ่ม' ? '<div class="hint" style="margin-top:6px">งานกลุ่ม: สมาชิกคนใดคนหนึ่งส่งแทนทั้งกลุ่มได้ และส่งใหม่เพื่อแทนที่ได้</div>' : '') + '</div>' +
+    '<div class="field"><label for="lk">ลิงก์งาน (Google Drive / Docs / Slides / Sheets)</label><input id="lk" class="in" inputmode="url" placeholder="https://drive.google.com/…" value="' + esc(v.link || '') + '"></div>' +
+    '<div class="field"><label for="nt">หมายเหตุถึงผู้สอน (ไม่บังคับ)</label><input id="nt" class="in" maxlength="200" value="' + esc(v.note || '') + '"></div>' +
+    '<div id="er">' + (s.err ? '<div class="notice" style="background:#FDECEC;border-color:#F1BFBF;color:#8A1F1F">' + esc(s.err) + '</div>' : '') + '</div>' +
+    '<div class="hint">อัปโหลดไฟล์ขึ้น Google Drive ของ มรภ.เชียงใหม่ แล้วแชร์เป็น "ผู้ที่มีลิงก์ใน มรภ.เชียงใหม่ดูได้" ก่อนวางลิงก์ · ระบบไม่รับลิงก์ Facebook / Instagram / TikTok</div>',
+    '<button class="btn full" id="go">ส่งงาน</button>');
+  $('#bk').onclick = renderCourse;
+  $('#go').onclick = function () {
+    if (s.busy) return; s.busy = true; this.disabled = true; this.textContent = 'กำลังส่ง…';
+    call('api_submitAssignment', v.assignment_id, { link: $('#lk').value, note: $('#nt').value }).then(function (r) {
+      toast(r.warn ? 'ส่งแล้ว แต่ ' + r.warn : r.late ? 'ส่งแล้ว (ส่งช้า)' : 'ส่งงานแล้ว'); SV.tab = 'asg'; loadAsg();
+    }).catch(function (e) { s.busy = false; s.err = msg(e); v.link = $('#lk').value; v.note = $('#nt').value; renderSubmit(); });
+  };
+}
+
+/* ---------- ผู้สอน: เพิ่มรายวิชา ---------- */
+function openAdd() {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_courseCatalog').then(function (c) { AD.cat = c; AD.f = { step: 1, course_code: '', section_no: '01', day: 'จันทร์', start: '09:00', end: '12:00', room: '', roster: '', chk: null }; renderAdd(); })
+    .catch(function (e) { toast(msg(e), true); renderHome(); });
+}
+function renderAdd() {
+  var f = AD.f, c = AD.cat;
+  var co = '<option value="">— เลือกรายวิชา —</option>' + c.courses.map(function (x) { return '<option value="' + esc(x.course_code) + '"' + (x.course_code === f.course_code ? ' selected' : '') + '>' + esc(x.course_code + ' ' + x.name_th) + '</option>'; }).join('');
+  var dy = c.days.map(function (d) { return '<option' + (d === f.day ? ' selected' : '') + '>' + d + '</option>'; }).join('');
+  var body = f.step === 1 ?
+    '<div class="field"><label>รายวิชา</label><select id="cc" class="in">' + co + '</select></div>' +
+    '<div class="two"><div class="field"><label>กลุ่ม (Section)</label><input id="sn" class="in" maxlength="2" value="' + esc(f.section_no) + '"></div><div class="field"><label>วัน</label><select id="dy" class="in">' + dy + '</select></div></div>' +
+    '<div class="two"><div class="field"><label>เริ่ม</label><input id="st" class="in" type="time" value="' + esc(f.start) + '"></div><div class="field"><label>จบ</label><input id="en" class="in" type="time" value="' + esc(f.end) + '"></div></div>' +
+    '<div class="field"><label>ห้อง</label><input id="rm" class="in" value="' + esc(f.room) + '"></div>' +
+    '<div class="hint">ระบบสร้างสัปดาห์เรียนตลอดภาคเรียน ' + esc(c.term.name) + ' ให้อัตโนมัติ โดยข้ามวันหยุด/สอบกลางภาคตามปฏิทิน ปรับรายสัปดาห์ได้ภายหลัง</div>' :
+    '<div class="field"><label>รายชื่อนักศึกษา (วางจาก Excel ได้ บรรทัดละ 1 คน)</label><textarea id="ro" class="in" rows="9" placeholder="64010001 ชื่อ นามสกุล">' + esc(f.roster) + '</textarea></div>' +
+    '<div id="ck">' + (f.chk ? '<div class="notice" style="background:#E3F4EC;border-color:#BFE3D0;color:#14573A">พบรหัสถูกต้อง ' + f.chk.ok + ' คน' + (f.chk.dup ? ' · ซ้ำ ' + f.chk.dup : '') + (f.chk.bad.length ? ' · ใช้ไม่ได้ ' + f.chk.bad.length + ' บรรทัด (' + esc(f.chk.bad.slice(0, 3).map(function (b) { return b.line; }).join(', ')) + ')' : '') + '</div>' : '') + '</div>' +
+    '<div class="hint">ใส่รายชื่อภายหลังได้ นักศึกษาลงทะเบียน LINE ด้วยรหัสนักศึกษาแล้วจะเห็นวิชานี้เมื่อมีชื่อในรายชื่อ</div>';
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>เพิ่มรายวิชาของฉัน · ' + f.step + '/2</h2></div>' + body,
+    f.step === 1 ? '<button class="btn full" id="nx">ถัดไป: รายชื่อนักศึกษา</button>' : '<div class="two" style="margin:0"><button class="btn ghost" id="ckb">ตรวจรายชื่อ</button><button class="btn" id="go">สร้างรายวิชา</button></div>');
+  $('#bk').onclick = function () { if (f.step === 2) { f.roster = $('#ro').value; f.step = 1; renderAdd(); } else renderHome(); };
+  if (f.step === 1) {
+    $('#nx').onclick = function () {
+      f.course_code = $('#cc').value; f.section_no = $('#sn').value; f.day = $('#dy').value; f.start = $('#st').value; f.end = $('#en').value; f.room = $('#rm').value;
+      if (!f.course_code) return toast('กรุณาเลือกรายวิชา', true);
+      if (!/^\d{1,2}$/.test(f.section_no)) return toast('กลุ่มต้องเป็นตัวเลข เช่น 01', true);
+      if (!f.start || !f.end || f.end <= f.start) return toast('เวลาจบต้องหลังเวลาเริ่ม', true);
+      f.step = 2; renderAdd();
+    };
+  } else {
+    $('#ckb').onclick = function () { f.roster = $('#ro').value; call('api_checkRoster', f.roster).then(function (r) { f.chk = r; renderAdd(); }).catch(function (e) { toast(msg(e), true); }); };
+    $('#go').onclick = function () {
+      f.roster = $('#ro').value; var b = this; b.disabled = true; b.textContent = 'กำลังสร้าง…';
+      call('api_addSection', { course_code: f.course_code, section_no: f.section_no, day: f.day, start: f.start, end: f.end, room: f.room, roster: f.roster }).then(function (r) {
+        toast('สร้างแล้ว ' + r.weeks + ' สัปดาห์ · นักศึกษา ' + r.roster.added + ' คน'); loadHome();
+      }).catch(function (e) { b.disabled = false; b.textContent = 'สร้างรายวิชา'; toast(msg(e), true); });
+    };
+  }
+}
+
+/* ---------- ผู้สอน: ปรับตารางรายสัปดาห์ ---------- */
+function openWeekAdj(sid) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_weekList', sid).then(function (d) { WK.d = d; WK.edit = null; renderWeekAdj(); }).catch(function (e) { toast(msg(e), true); renderHome(); });
+}
+function renderWeekAdj() {
+  var d = WK.d;
+  var rows = d.weeks.map(function (w) {
+    return '<div class="week' + (w.status === 'ปกติ' || w.status === 'สอนเสริม' ? '' : ' off') + '"><span class="no">สัปดาห์ ' + w.week_no + '</span><span class="d">' + esc(fmtDate(w.date)) + ' · ' + esc(w.start + '–' + w.end) + (w.room ? ' · ' + esc(w.room) : '') + (w.note ? ' · ' + esc(w.note) : '') + '</span>' +
+      (w.status === 'ปกติ' ? '' : '<span class="chip ' + (w.status === 'สอนเสริม' ? 'ok' : 'gray') + '">' + esc(w.status) + '</span>') + (w.changed ? '<span class="chip warn">ปรับ</span>' : '') +
+      '<button class="btn small ghost" data-e="' + w.week_no + '">ปรับ</button></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>ตาราง · ' + esc(d.course_code) + ' กลุ่ม ' + esc(d.section_no) + '</h2></div>' +
+    '<div class="sub">ปกติ ' + esc(d.base.day) + ' ' + esc(d.base.start + '–' + d.base.end) + (d.base.room ? ' ห้อง ' + esc(d.base.room) : '') + '</div>' + rows);
+  $('#bk').onclick = renderHome;
+  $$('[data-e]').forEach(function (b) { b.onclick = function () { WK.edit = +b.getAttribute('data-e'); renderWeekEdit(); }; });
+}
+function renderWeekEdit() {
+  var d = WK.d, w = d.weeks.filter(function (x) { return x.week_no === WK.edit; })[0];
+  var sts = ['ปกติ', 'งดคลาส', 'สอนเสริม', 'หยุดสอบ'].map(function (s) { return '<option' + (s === w.status ? ' selected' : '') + '>' + s + '</option>'; }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>ปรับสัปดาห์ ' + w.week_no + '</h2></div>' +
+    (w.leaves || w.checked ? '<div class="notice">' + (w.leaves ? 'สัปดาห์นี้มีใบลา ' + w.leaves + ' ใบ ' : '') + (w.checked ? 'และมีการเช็กชื่อแล้ว ' : '') + '— การปรับวัน/เวลาจะมีผลกับกติกาการลาของสัปดาห์นี้</div>' : '') +
+    '<div class="field"><label>สถานะ</label><select id="ss" class="in">' + sts + '</select></div>' +
+    '<div class="field"><label>วันที่</label><input id="dd" class="in" type="date" value="' + esc(w.date) + '" min="' + esc(d.term.start) + '" max="' + esc(d.term.end) + '"></div>' +
+    '<div class="two"><div class="field"><label>เริ่ม</label><input id="st" class="in" type="time" value="' + esc(w.start) + '"></div><div class="field"><label>จบ</label><input id="en" class="in" type="time" value="' + esc(w.end) + '"></div></div>' +
+    '<div class="field"><label>ห้อง</label><input id="rm" class="in" value="' + esc(w.room) + '"></div>' +
+    '<div class="field"><label>หมายเหตุ</label><input id="nt" class="in" maxlength="100" value="' + esc(w.note) + '"></div>' +
+    '<div class="hint">วันที่ต้องอยู่ในช่วงภาคเรียน · ตารางของสัปดาห์อื่นไม่เปลี่ยน</div>', '<button class="btn full" id="go">บันทึก</button>');
+  $('#bk').onclick = renderWeekAdj;
+  $('#go').onclick = function () {
+    var b = this; b.disabled = true;
+    call('api_saveWeek', d.section_id, w.week_no, { status: $('#ss').value, date: $('#dd').value, start: $('#st').value, end: $('#en').value, room: $('#rm').value, note: $('#nt').value })
+      .then(function () { toast('บันทึกแล้ว'); openWeekAdj(d.section_id); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
+}
+
+/* ---------- ผู้สอน: งาน ---------- */
+function openAsgList(sid) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_asgList', sid).then(function (d) { AS.list = d; renderAsgList(); }).catch(function (e) { toast(msg(e), true); renderHome(); });
+}
+function renderAsgList() {
+  var s = curSec(), cards = AS.list.assignments.map(function (a) {
+    return '<div class="card"><div class="row"><b>' + esc(a.title) + '</b><span class="chip ' + (a.closed ? 'gray' : 'ok') + '">' + (a.closed ? 'ปิดรับ' : 'เปิดรับ') + '</span></div>' +
+      '<div class="chips"><span class="chip">' + esc(a.kind) + '</span><span class="chip">เต็ม ' + a.max_score + '</span><span class="chip ' + (a.submitted < a.total ? 'warn' : 'ok') + '">ส่งแล้ว ' + a.submitted + '/' + a.total + '</span><span class="chip">ให้คะแนน ' + a.graded + '/' + a.students + '</span>' + (a.released ? '<span class="chip ok">ปล่อยคะแนนแล้ว</span>' : '') + (a.ungrouped ? '<span class="chip warn">ยังไม่จัดกลุ่ม ' + a.ungrouped + ' คน</span>' : '') + '</div>' +
+      '<div class="muted" style="font-size:13.5px">กำหนดส่ง ' + esc(fmtStamp(a.due + ':00')) + '</div>' +
+      '<div class="two"><button class="btn" data-g="' + esc(a.assignment_id) + '">ตรวจ/ให้คะแนน</button>' + (a.kind === 'กลุ่ม' ? '<button class="btn ghost" data-gr="' + esc(a.assignment_id) + '">จัดกลุ่ม</button>' : '') + '<button class="btn ghost" data-ed="' + esc(a.assignment_id) + '">แก้ไข</button></div></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>งาน · ' + esc(s ? s.course_code : '') + '</h2><button class="btn small" id="nw">+ สร้างงาน</button></div>' + (cards || '<div class="empty">ยังไม่มีงาน กด “+ สร้างงาน”</div>'));
+  $('#bk').onclick = renderHome; $('#nw').onclick = function () { openAsgForm(null); };
+  $$('[data-ed]').forEach(function (b) { b.onclick = function () { openAsgForm(b.getAttribute('data-ed')); }; });
+  $$('[data-gr]').forEach(function (b) { b.onclick = function () { openGroups(b.getAttribute('data-gr')); }; });
+  $$('[data-g]').forEach(function (b) { b.onclick = function () { openGrade(b.getAttribute('data-g')); }; });
+}
+function openAsgForm(aid) {
+  var a = aid ? AS.list.assignments.filter(function (x) { return x.assignment_id === aid; })[0] : null;
+  AS.form = a ? { id: aid, title: a.title, description: '', kind: a.kind, max: a.max_score, due: a.due, locked: a.submitted > 0 } : { id: '', title: '', description: '', kind: 'เดี่ยว', max: 10, due: dtLocal(Date.now() + 7 * 864e5).slice(0, 11) + '23:59', locked: false };
+  renderAsgForm();
+}
+function renderAsgForm() {
+  var f = AS.form;
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + (f.id ? 'แก้ไขงาน' : 'สร้างงาน') + '</h2></div>' +
+    '<div class="field"><label>ชื่องาน</label><input id="ti" class="in" maxlength="120" value="' + esc(f.title) + '"></div>' +
+    '<div class="field"><label>รายละเอียด (ไม่บังคับ)</label><textarea id="ds" class="in" rows="3" maxlength="500">' + esc(f.description) + '</textarea></div>' +
+    '<div class="field"><label>ประเภท</label><select id="kd" class="in"' + (f.locked ? ' disabled' : '') + '><option' + (f.kind === 'เดี่ยว' ? ' selected' : '') + '>เดี่ยว</option><option' + (f.kind === 'กลุ่ม' ? ' selected' : '') + '>กลุ่ม</option></select>' + (f.locked ? '<div class="hint">มีคนส่งแล้ว เปลี่ยนประเภทไม่ได้</div>' : '') + '</div>' +
+    '<div class="two"><div class="field"><label>คะแนนเต็ม</label><input id="mx" class="in" type="number" min="1" value="' + esc(f.max) + '"></div><div class="field"><label>กำหนดส่ง</label><input id="du" class="in" type="datetime-local" value="' + esc(f.due) + '"></div></div>' +
+    '<div class="hint">นักศึกษาส่งได้ทันทีจนถึงกำหนด หลังจากนั้นระบบปิดรับ คุณเปิดให้ส่งย้อนหลังรายคน/รายกลุ่มได้ (จะมีป้าย “ส่งช้า”)</div>',
+    '<div class="two" style="margin:0">' + (f.id ? '<button class="btn ghost danger" id="dl">ลบงาน</button>' : '') + '<button class="btn" id="go">บันทึก</button></div>');
+  $('#bk').onclick = renderAsgList;
+  if ($('#dl')) $('#dl').onclick = function () { confirmBox('ลบงานนี้? (นักศึกษาจะไม่เห็นงานอีก)', 'ลบ').then(function (y) { if (y) call('api_asgDelete', f.id).then(function () { toast('ลบแล้ว'); openAsgList(S.secId); }).catch(function (e) { toast(msg(e), true); }); }); };
+  $('#go').onclick = function () {
+    var b = this; b.disabled = true;
+    f.title = $('#ti').value; f.description = $('#ds').value; f.max = $('#mx').value; f.due = $('#du').value; if (!f.locked) f.kind = $('#kd').value;
+    call('api_asgSave', S.secId, { assignment_id: f.id, title: f.title, description: f.description, kind: f.kind, max_score: f.max, due: f.due })
+      .then(function () { toast('บันทึกแล้ว'); openAsgList(S.secId); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
+}
+function openGroups(aid) {
+  call('api_groupsGet', aid).then(function (g) { AS.groups = { aid: aid, d: g, map: {} }; g.students.forEach(function (s) { AS.groups.map[s.student_id] = s.group_no || ''; }); renderGroups(); }).catch(function (e) { toast(msg(e), true); });
+}
+function renderGroups() {
+  var G = AS.groups, rows = G.d.students.map(function (s) {
+    return '<div class="st"><div class="nm"><b>' + esc(s.name || s.student_id) + '</b><span>' + esc(s.student_id) + '</span></div><input class="in gin" data-s="' + esc(s.student_id) + '" type="number" min="1" max="99" placeholder="กลุ่ม" style="width:84px" value="' + esc(G.map[s.student_id]) + '"></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>จัดกลุ่ม · ' + esc(G.d.title) + '</h2></div><div class="hint" style="margin-bottom:8px">ใส่เลขกลุ่มให้นักศึกษาแต่ละคน (เว้นว่าง = ยังไม่จัดกลุ่ม) · กลุ่มที่ส่งงานแล้วต้องมีสมาชิกอยู่</div>' + rows, '<button class="btn full" id="go">บันทึกกลุ่ม</button>');
+  $('#bk').onclick = function () { openAsgList(S.secId); };
+  $('#go').onclick = function () {
+    var by = {}; $$('.gin').forEach(function (i) { var n = +i.value; if (n) (by[n] = by[n] || []).push(i.getAttribute('data-s')); });
+    var groups = Object.keys(by).map(function (k) { return { group_no: +k, members: by[k] }; });
+    var b = this; b.disabled = true;
+    call('api_groupsSave', G.aid, groups).then(function (r) { toast('บันทึกแล้ว ' + r.groups + ' กลุ่ม'); openAsgList(S.secId); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
+}
+function openGrade(aid) {
+  call('api_asgGradeList', aid).then(function (g) { AS.grade = { aid: aid, d: g }; renderGrade(); }).catch(function (e) { toast(msg(e), true); });
+}
+function renderGrade() {
+  var d = AS.grade.d;
+  var cards = d.subjects.map(function (u, i) {
+    var sc = u.score === 'ต่างกัน' ? '' : (u.score === null ? '' : u.score);
+    var mem = d.kind === 'กลุ่ม' ? '<div class="hint" style="margin:6px 0 2px">คะแนนรายบุคคล (เว้นว่าง = ใช้คะแนนกลุ่ม)</div>' + u.members.map(function (m) {
+      return '<div class="row" style="margin:3px 0"><span style="font-size:14px">' + esc(m.name || m.student_id) + '</span><input class="in ms" data-i="' + i + '" data-m="' + esc(m.student_id) + '" type="number" step="0.5" style="width:80px" value="' + (m.score === null ? '' : m.score) + '"></div>';
+    }).join('') : '';
+    return '<div class="card"><div class="row"><b>' + esc(u.label) + '</b><span class="chip ' + (u.link ? (u.late ? 'warn' : 'ok') : 'gray') + '">' + (u.link ? (u.late ? 'ส่งช้า' : 'ส่งแล้ว') : 'ยังไม่ส่ง') + '</span></div>' +
+      (d.kind === 'กลุ่ม' ? '<div class="muted" style="font-size:13.5px">' + esc(u.members.map(function (m) { return m.name || m.student_id; }).join(', ')) + '</div>' : '') +
+      (u.link ? '<div style="margin-top:6px"><a href="' + esc(u.link) + '" target="_blank" rel="noopener noreferrer" class="btn small ghost" style="text-decoration:none;display:inline-block">เปิดงาน</a> <span class="muted" style="font-size:13px">' + esc(fmtStamp(u.submitted_at)) + (d.kind === 'กลุ่ม' ? ' โดย ' + esc(u.submitted_by) : '') + '</span></div>' + (u.note ? '<div class="muted" style="font-size:13.5px">หมายเหตุ: ' + esc(u.note) + '</div>' : '') : '') +
+      '<div class="two"><input class="in sc" data-i="' + i + '" type="number" step="0.5" min="0" max="' + d.max_score + '" placeholder="คะแนน /' + d.max_score + '" value="' + esc(sc) + '"><input class="in cm" data-i="' + i + '" maxlength="200" placeholder="ข้อเสนอแนะสั้นๆ" value="' + esc(u.comment) + '"></div>' + mem +
+      '<div class="two"><button class="btn small" data-sv="' + i + '">บันทึกคะแนน</button>' + (!d.closed || u.reopened || u.open ? '' : '') +
+      (d.closed || u.reopened ? '<button class="btn small ghost" data-ro="' + i + '">' + (u.reopened ? 'ปิดการส่งย้อนหลัง' : 'เปิดให้ส่งย้อนหลัง') + '</button>' : '') + '</div></div>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(d.title) + '</h2></div>' +
+    '<div class="card"><div class="row"><span>คะแนนเต็ม ' + d.max_score + ' · ' + (d.released ? 'ปล่อยคะแนนให้นักศึกษาแล้ว' : 'นักศึกษายังไม่เห็นคะแนน') + '</span><button class="btn small ' + (d.released ? 'ghost' : '') + '" id="rl">' + (d.released ? 'ซ่อนคะแนน' : 'ปล่อยคะแนน') + '</button></div></div>' +
+    (d.ungrouped.length ? '<div class="notice">นักศึกษา ' + d.ungrouped.length + ' คนยังไม่ได้จัดกลุ่ม</div>' : '') + (cards || '<div class="empty">ยังไม่มีผู้ส่งงาน</div>'));
+  $('#bk').onclick = function () { openAsgList(S.secId); };
+  $('#rl').onclick = function () { var on = !d.released; call('api_releaseScores', AS.grade.aid, on).then(function () { toast(on ? 'ปล่อยคะแนนแล้ว' : 'ซ่อนคะแนนแล้ว'); openGrade(AS.grade.aid); }).catch(function (e) { toast(msg(e), true); }); };
+  $$('[data-sv]').forEach(function (b) {
+    b.onclick = function () {
+      var i = +b.getAttribute('data-sv'), u = d.subjects[i], ms = {};
+      $$('.ms[data-i="' + i + '"]').forEach(function (x) { if (x.value !== '') ms[x.getAttribute('data-m')] = x.value; });
+      b.disabled = true;
+      call('api_gradeSubmission', AS.grade.aid, u.subject_key, $('.sc[data-i="' + i + '"]').value, $('.cm[data-i="' + i + '"]').value, ms)
+        .then(function () { toast('บันทึกคะแนนแล้ว'); openGrade(AS.grade.aid); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+    };
+  });
+  $$('[data-ro]').forEach(function (b) {
+    b.onclick = function () { var u = d.subjects[+b.getAttribute('data-ro')]; call('api_asgReopen', AS.grade.aid, u.subject_key, !u.reopened).then(function () { toast(u.reopened ? 'ปิดแล้ว' : 'เปิดให้ส่งย้อนหลังแล้ว'); openGrade(AS.grade.aid); }).catch(function (e) { toast(msg(e), true); }); };
+  });
+}
+
+/* ====================== ขั้นที่ 7: หน้าเลือกระบบ + ผู้ดูแลระบบ ====================== */
+var AM = { tab: '', teachers: null, edit: null, term: null, secs: null, sec: null, roster: null, mode: '' };
+function bigCard(icon, title, sub, lines, color, tag, id, href) {
+  var inner = '<div class="row" style="gap:12px;justify-content:flex-start"><div style="width:52px;height:52px;border-radius:14px;background:' + color + ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none">' + icon + '</div>' +
+    '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:19px;color:var(--navy)">' + esc(title) + '</div><div class="muted" style="font-size:13.5px">' + esc(sub) + '</div></div>' + (tag || '') + '</div>' +
+    '<div style="margin:10px 0 2px 2px;font-size:14px">' + lines.map(function (l) { return '<div>• ' + esc(l) + '</div>'; }).join('') + '</div>' +
+    '<div style="background:' + color + ';color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:700;margin-top:10px">เข้าสู่ระบบ ›</div>';
+  var st = 'display:block;color:inherit;text-decoration:none;border-left:8px solid ' + color + ';border-radius:18px;margin-bottom:14px';
+  return href ? '<a class="card" id="' + id + '" style="' + st + '" href="' + esc(href) + '">' + inner + '</a>' : '<div class="card tap" id="' + id + '" style="' + st + '">' + inner + '</div>';
+}
+function renderHub() {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_mySections').then(function (d) { S.data = d; drawHub(); }).catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { S.data = S.data || { term: { name: '' }, sections: [] }; drawHub(); } });
+}
+function drawHub() {
+  var secs = S.data.sections || [], pend = secs.reduce(function (n, s) { return n + (s.pending_leaves || 0); }, 0);
+  var html = bigCard('📚', 'ระบบจัดการรายวิชา', 'รายวิชาที่สอนในภาคเรียนปัจจุบัน', ['เช็กชื่อ · ใบลา · ตารางรายสัปดาห์', 'งานเดี่ยว/กลุ่ม · ให้คะแนน · ปล่อยคะแนน', 'เพิ่มรายวิชาของฉัน + รายชื่อนักศึกษา'], '#2050B4', '', 'go-courses') +
+    '<div class="chips" style="margin:-4px 0 14px"><span class="chip warn">ใบลารอพิจารณา ' + pend + '</span><span class="chip">' + secs.length + ' รายวิชา</span></div>';
+  if (S.me.permanent && S.cfg && S.cfg.registry_url) html += bigCard('🗂️', 'ระบบสารบรรณ', 'ลงเลขหนังสือ · ทะเบียนเอกสารภาควิชา', ['ขอเลขหนังสือส่ง/รับ', 'ค้นหาและดูทะเบียนเอกสาร'], '#F7931E', (S.me.admin ? '<span class="chip err">Admin</span>' : '<span class="chip gray">อาจารย์ประจำ</span>'), 'go-reg', S.cfg.registry_url);
+  if (S.me.admin) html += bigCard('⚙️', 'จัดการข้อมูลหลักสูตรและรายวิชา', 'เฉพาะผู้ดูแลระบบ', ['อาจารย์ · ภาคเรียนและปฏิทิน', 'section ทุกวิชา · รายชื่อนักศึกษา', 'ล้างข้อมูลสิ้นเทอม'], '#0B2A6B', '<span class="chip err">Admin</span>', 'go-admin');
+  S.hubFlag = true;
+  shell('<div class="sub">' + esc((S.data.term && S.data.term.name) || '') + ' · ' + esc(S.me.name) + '</div>' + html);
+  $('#go-courses').onclick = renderHome;
+  if ($('#go-admin')) $('#go-admin').onclick = renderAdmMenu;
+}
+function admBar(title, back) { return '<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(title) + '</h2></div>'; }
+function tile(id, icon, title, sub, tag) {
+  return '<div class="card tap" id="' + id + '"><div class="row" style="justify-content:flex-start;gap:12px"><div style="width:46px;height:46px;border-radius:12px;background:#2050B4;color:#fff;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none">' + icon + '</div>' +
+    '<div style="flex:1"><b style="color:var(--navy);font-size:16px">' + esc(title) + '</b><div class="muted" style="font-size:13px">' + esc(sub) + '</div></div>' + (tag || '') + '<span class="muted" style="font-size:20px">›</span></div></div>';
+}
+function renderAdmMenu() {
+  shell(admBar('จัดการข้อมูลหลักสูตรและรายวิชา') + tile('a1', '👤', 'อาจารย์', 'เพิ่ม ระงับ ตั้งวันหมดอายุ ' + '', '') + tile('a2', '📅', 'ภาคเรียนและปฏิทิน', 'ภาคปัจจุบัน วันหยุด สอบกลางภาค', '') +
+    tile('a3', '📘', 'section ทุกวิชา', 'ผู้สอน ห้อง เวลา เปิด/ปิดกลุ่ม', '') + tile('a4', '🎓', 'รายชื่อนักศึกษาในแต่ละ section', 'วางรายชื่อ ย้าย ถอน', '') + tile('a5', '🔎', 'จัดการนักศึกษารายคน', 'ค้นหา แก้ชื่อ ลบ', '') + tile('a6', '🧹', 'ล้างข้อมูลสิ้นเทอม', 'สำรองไฟล์แล้วล้างข้อมูลนักศึกษา', '') +
+    '<div class="card hint">การแก้ในหน้านี้บันทึกลงไฟล์กลาง “CACurriculum” แล้วซิงก์เข้าระบบทันที ไม่ต้องเปิดชีต</div>');
+  $('#bk').onclick = renderHub;
+  $('#a1').onclick = openAdmTeachers; $('#a2').onclick = openAdmTerm; $('#a3').onclick = function () { AM.mode = 'sec'; openAdmSecs(); }; $('#a4').onclick = function () { AM.mode = 'roster'; openAdmSecs(); }; $('#a5').onclick = renderAdmStudents; $('#a6').onclick = openAdmClear;
+}
+function admLoad(fn, then) { $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>'; fn().then(then).catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { toast(msg(e), true); renderAdmMenu(); } }); }
+/* อาจารย์ */
+function openAdmTeachers() { admLoad(function () { return call('api_admTeachers'); }, function (d) { AM.teachers = d; renderAdmTeachers(); }); }
+function renderAdmTeachers() {
+  var d = AM.teachers;
+  var reqs = d.requests.length ? '<div class="card"><b style="color:var(--navy)">คำขอรอพิจารณา (' + d.requests.length + ')</b>' + d.requests.map(function (r) {
+    return '<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:8px"><b>' + esc(r.name) + '</b><div class="muted" style="font-size:13px">' + esc(r.email) + ' · ' + esc(r.type) + ' · ' + esc(fmtStamp(r.created_at)) + '</div>' +
+      '<div class="two"><button class="btn" data-ok="' + esc(r.request_id) + '">อนุมัติ</button><button class="btn ghost" data-no="' + esc(r.request_id) + '">ปฏิเสธ</button></div></div>';
+  }).join('') + '<div class="hint" style="margin-top:6px">อนุมัติแล้วเพิ่มในรายชื่อทันที อาจารย์พิเศษตั้งวันหมดอายุได้ที่ปุ่มแก้ไข</div></div>' : '';
+  var rows = d.teachers.map(function (t) {
+    return '<div class="card"><div class="row"><b style="color:var(--navy)">' + esc(t.name) + '</b><button class="btn small ghost" data-e="' + esc(t.teacher_id) + '">แก้ไข ›</button></div><div class="muted" style="font-size:13px">' + esc(t.email) + '</div>' +
+      '<div class="chips"><span class="chip ' + (t.type === 'ประจำ' ? 'ok' : 'warn') + '">' + esc(t.type) + '</span>' + (t.admin ? '<span class="chip err">Admin</span>' : '') +
+      (t.status === 'inactive' ? '<span class="chip err">ระงับ</span>' : '') + (t.expired ? '<span class="chip err">หมดอายุแล้ว</span>' : (t.valid_until ? '<span class="chip warn">หมดอายุ ' + esc(fmtDate(t.valid_until)) + '</span>' : '')) +
+      '<span class="chip ' + (t.linked ? '' : 'gray') + '">' + (t.linked ? 'ลงทะเบียน LINE แล้ว' : 'ยังไม่ลงทะเบียน LINE') + '</span></div></div>';
+  }).join('');
+  shell(admBar('อาจารย์') + '<button class="btn full" id="nw" style="margin-bottom:10px">+ เพิ่มอาจารย์</button>' + reqs + rows);
+  $('#bk').onclick = renderAdmMenu; $('#nw').onclick = function () { AM.edit = { type: 'ประจำ', status: 'active', valid_until: '', admin: false, isNew: true }; renderAdmTeacherEdit(); };
+  $$('[data-e]').forEach(function (b) { b.onclick = function () { var t = d.teachers.filter(function (x) { return x.teacher_id === b.getAttribute('data-e'); })[0]; AM.edit = JSON.parse(JSON.stringify(t)); renderAdmTeacherEdit(); }; });
+  $$('[data-ok]').forEach(function (b) { b.onclick = function () { b.disabled = true; call('api_admRequestDecide', b.getAttribute('data-ok'), true, '').then(function () { toast('อนุมัติแล้ว'); openAdmTeachers(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); }; });
+  $$('[data-no]').forEach(function (b) { b.onclick = function () { confirmBox('ปฏิเสธคำขอนี้?', 'ปฏิเสธ').then(function (y) { if (y) call('api_admRequestDecide', b.getAttribute('data-no'), false, '').then(function () { toast('ปฏิเสธแล้ว'); openAdmTeachers(); }).catch(function (e) { toast(msg(e), true); }); }); }; });
+}
+function renderAdmTeacherEdit() {
+  var t = AM.edit;
+  shell(admBar(t.isNew ? 'เพิ่มอาจารย์' : 'แก้ไขอาจารย์') +
+    '<div class="field"><label>ชื่อ-สกุล</label><input id="n" class="in" maxlength="80" value="' + esc(t.name || '') + '"></div>' +
+    '<div class="field"><label>อีเมล (ใช้รับรหัส OTP)</label><input id="e" class="in" inputmode="email" value="' + esc(t.email || '') + '"></div>' +
+    '<div class="field"><label>ประเภท</label><select id="ty" class="in"><option' + (t.type === 'ประจำ' ? ' selected' : '') + '>ประจำ</option><option' + (t.type === 'พิเศษ' ? ' selected' : '') + '>พิเศษ</option></select></div>' +
+    '<div class="field"><label>วันหมดอายุ (อาจารย์พิเศษ)</label><input id="v" class="in" type="date" value="' + esc(t.valid_until || '') + '"><div class="hint">หลังวันนี้เข้าระบบไม่ได้ เว้นว่าง = ไม่หมดอายุ</div></div>' +
+    '<div class="card"><label class="row"><span>ใช้งาน (ปิด = ระงับ)</span><input id="ac" type="checkbox"' + (t.status !== 'inactive' ? ' checked' : '') + '></label><label class="row" style="margin-top:10px"><span>ผู้ดูแลระบบ (Admin)</span><input id="ad" type="checkbox"' + (t.admin ? ' checked' : '') + '></label></div>' +
+    '<div class="hint">อาจารย์ประจำเห็นปุ่มระบบสารบรรณ · อาจารย์พิเศษไม่เห็น</div>' +
+    '<button class="btn full" id="go" style="margin-top:12px">บันทึก</button>' + (!t.isNew && t.linked ? '<button class="btn ghost full" id="ul" style="margin-top:8px">ล้างการผูก LINE ของอาจารย์คนนี้</button>' : ''));
+  $('#bk').onclick = renderAdmTeachers;
+  $('#go').onclick = function () {
+    var b = this; b.disabled = true;
+    call('api_admTeacherSave', { teacher_id: t.teacher_id || '', name: $('#n').value, email: $('#e').value, type: $('#ty').value, valid_until: $('#v').value, status: $('#ac').checked ? 'active' : 'inactive', admin: $('#ad').checked })
+      .then(function () { toast('บันทึกแล้ว'); openAdmTeachers(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
+  if ($('#ul')) $('#ul').onclick = function () { confirmBox('ล้างการผูก LINE? อาจารย์ต้องลงทะเบียนใหม่', 'ล้างการผูก').then(function (y) { if (y) call('api_admUnlink', t.teacher_id).then(function () { toast('ล้างการผูกแล้ว'); openAdmTeachers(); }).catch(function (e) { toast(msg(e), true); }); }); };
+}
+/* ภาคเรียนและปฏิทิน */
+function openAdmTerm() { admLoad(function () { return call('api_admTerm'); }, function (d) { AM.term = d; renderAdmTerm(); }); }
+function renderAdmTerm() {
+  var d = AM.term, c = d.current;
+  var cal = d.calendar.map(function (x) {
+    return '<div class="card"><div class="row"><span>' + esc(x.title) + '</span><span class="chip ' + (x.type === 'สอบกลางภาค' ? 'warn' : 'gray') + '">' + esc(x.type) + '</span></div><div class="row"><span class="muted" style="font-size:13px">' + esc(fmtDate(x.start)) + (x.end !== x.start ? ' – ' + esc(fmtDate(x.end)) : '') + '</span><button class="btn small ghost" data-d="' + x.row + '" data-t="' + esc(x.title) + '">ลบ</button></div></div>';
+  }).join('');
+  shell(admBar('ภาคเรียนและปฏิทิน') + (c ? '<div class="card"><div class="row"><b style="color:var(--navy)">' + esc(c.name) + '</b><span class="chip ok">ปัจจุบัน</span></div><div class="muted" style="font-size:13.5px">' + esc(fmtDate(c.start)) + ' – ' + esc(fmtDate(c.end)) + '</div><button class="btn ghost full" id="et" style="margin-top:8px">แก้ไขวันเปิด-ปิด</button></div>' : '<div class="notice">ยังไม่ได้ตั้งภาคเรียนปัจจุบัน</div>') +
+    '<button class="btn ghost full" id="nt" style="margin-bottom:12px">+ เพิ่มภาคเรียนใหม่ / ตั้งเป็นภาคปัจจุบัน</button>' +
+    '<h3 style="color:var(--navy);margin:6px 0">ปฏิทิน' + (c ? ' ' + esc(c.term_id) : '') + '</h3>' + (cal || '<div class="empty">ยังไม่มีวันหยุด/สอบ</div>') +
+    (c ? '<div class="card"><b style="color:var(--navy)">เพิ่มวันหยุด/สอบ</b><div class="field"><select id="ct" class="in"><option>วันหยุดราชการ</option><option>สอบกลางภาค</option></select></div><div class="field"><input id="cn" class="in" maxlength="80" placeholder="ชื่อ เช่น วันปิยมหาราช"></div><div class="two"><input id="cs" class="in" type="date"><input id="ce" class="in" type="date"></div><div class="hint">วันสิ้นสุดเว้นว่างได้ (วันเดียว)</div><button class="btn full" id="ca" style="margin-top:8px">เพิ่ม</button></div>' +
+      '<button class="btn full" id="bw" style="margin-top:6px">สร้างสัปดาห์ใหม่ให้ section ที่ยังไม่มี</button><div class="hint">ไม่แตะสัปดาห์ที่มีอยู่แล้ว (รวมที่ผู้สอนปรับไว้)</div>' : ''));
+  $('#bk').onclick = renderAdmMenu;
+  if ($('#et')) $('#et').onclick = function () { termForm(c); };
+  $('#nt').onclick = function () { termForm(null); };
+  $$('[data-d]').forEach(function (b) { b.onclick = function () { confirmBox('ลบ “' + b.getAttribute('data-t') + '” ออกจากปฏิทิน?', 'ลบ').then(function (y) { if (y) call('api_admCalDelete', +b.getAttribute('data-d'), b.getAttribute('data-t')).then(function () { toast('ลบแล้ว'); openAdmTerm(); }).catch(function (e) { toast(msg(e), true); }); }); }; });
+  if ($('#ca')) $('#ca').onclick = function () { var b = this; b.disabled = true; call('api_admCalSave', { type: $('#ct').value, title: $('#cn').value, start: $('#cs').value, end: $('#ce').value || $('#cs').value }).then(function () { toast('เพิ่มแล้ว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+  if ($('#bw')) $('#bw').onclick = function () { var b = this; b.disabled = true; call('api_admBuildWeeks').then(function (r) { toast('สร้างสัปดาห์ใหม่ ' + r.added + ' แถว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+}
+function termForm(c) {
+  shell(admBar(c ? 'แก้ไขภาคเรียน' : 'เพิ่มภาคเรียน') +
+    '<div class="field"><label>รหัสภาคเรียน</label><input id="ti" class="in" placeholder="เช่น 2-2569" value="' + esc(c ? c.term_id : '') + '"' + (c ? ' readonly' : '') + '></div>' +
+    '<div class="field"><label>ชื่อ</label><input id="tn" class="in" maxlength="60" placeholder="ภาค 2/2569" value="' + esc(c ? c.name : '') + '"></div>' +
+    '<div class="two"><div class="field"><label>วันเปิด</label><input id="ts" class="in" type="date" value="' + esc(c ? c.start : '') + '"></div><div class="field"><label>วันปิด</label><input id="te" class="in" type="date" value="' + esc(c ? c.end : '') + '"></div></div>' +
+    '<label class="row card"><span>ตั้งเป็นภาคเรียนปัจจุบัน</span><input id="tc" type="checkbox"' + (c ? ' checked' : '') + '></label>' +
+    '<button class="btn full" id="go">บันทึก</button>');
+  $('#bk').onclick = renderAdmTerm;
+  $('#go').onclick = function () { var b = this; b.disabled = true; call('api_admTermSave', { term_id: $('#ti').value, name: $('#tn').value, start: $('#ts').value, end: $('#te').value, current: $('#tc').checked }).then(function () { toast('บันทึกแล้ว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+}
+/* section + รายชื่อ */
+function openAdmSecs() { admLoad(function () { return call('api_admSections'); }, function (d) { AM.secs = d; renderAdmSecs(); }); }
+function renderAdmSecs() {
+  var d = AM.secs, roster = AM.mode === 'roster';
+  var rows = d.sections.map(function (s) {
+    return '<div class="card tap" data-s="' + esc(s.section_id) + '"><div class="row"><b style="color:var(--navy)">' + esc(s.course_code) + ' · กลุ่ม ' + esc(s.section_no) + '</b><span class="muted" style="font-size:13px">' + s.students + ' คน</span></div>' +
+      '<div class="muted" style="font-size:13.5px">' + esc([s.day, s.start && s.end ? s.start + '–' + s.end : '', s.room].filter(Boolean).join(' · ')) + '</div><div class="muted" style="font-size:13.5px">ผู้สอน: ' + esc(s.teachers.join(', ') || '—') + '</div>' +
+      '<div class="chips"><span class="chip ' + (s.status === 'ปิด' ? 'gray' : 'ok') + '">' + esc(s.status) + '</span>' + (s.local ? '<span class="chip warn">เพิ่มโดยอาจารย์</span>' : '') + '</div></div>';
+  }).join('');
+  shell(admBar(roster ? 'เลือก section (รายชื่อ)' : 'section ทุกวิชา') + '<div class="sub">' + esc(d.term.name) + ' · ' + d.sections.length + ' กลุ่ม</div>' + (rows || '<div class="empty">ยังไม่มี section ในภาคเรียนนี้</div>'));
+  $('#bk').onclick = renderAdmMenu;
+  $$('[data-s]').forEach(function (b) { b.onclick = function () { var s = d.sections.filter(function (x) { return x.section_id === b.getAttribute('data-s'); })[0]; if (roster) openAdmRoster(s.section_id); else { AM.sec = s; renderAdmSecEdit(); } }; });
+}
+function renderAdmSecEdit() {
+  var s = AM.sec, ts = AM.secs.teachers.map(function (t) {
+    return '<label class="row" style="margin:6px 0"><span>' + esc(t.name) + '</span><input type="checkbox" class="tc" value="' + esc(t.teacher_id) + '"' + (s.teacher_ids.indexOf(t.teacher_id) >= 0 ? ' checked' : '') + '></label>';
+  }).join('');
+  shell(admBar(s.course_code + ' · กลุ่ม ' + s.section_no) + '<div class="sub">' + esc(s.name_th) + (s.local ? ' · เพิ่มโดยอาจารย์' : '') + ' · ' + esc(s.day || '') + '</div>' +
+    '<div class="card"><b style="color:var(--navy)">ผู้สอน</b>' + ts + '</div>' +
+    '<div class="two"><div class="field"><label>เริ่ม</label><input id="st" class="in" type="time" value="' + esc(s.start) + '"></div><div class="field"><label>จบ</label><input id="en" class="in" type="time" value="' + esc(s.end) + '"></div></div>' +
+    '<div class="field"><label>ห้อง</label><input id="rm" class="in" maxlength="40" value="' + esc(s.room) + '"></div>' +
+    '<label class="row card"><span>เปิดสอน (ปิด = นักศึกษาและอาจารย์ไม่เห็น)</span><input id="op" type="checkbox"' + (s.status !== 'ปิด' ? ' checked' : '') + '></label>' +
+    '<div class="hint">แก้เวลา/ห้องหลักได้ วันของสัปดาห์เดิมไม่เปลี่ยน (ปรับรายสัปดาห์ที่ปุ่ม “ตาราง” ของผู้สอน)</div>' +
+    '<button class="btn full" id="go" style="margin-top:10px">บันทึก</button><button class="btn ghost full" id="ro" style="margin-top:8px">จัดการรายชื่อนักศึกษา (' + s.students + ' คน) ›</button>');
+  $('#bk').onclick = renderAdmSecs;
+  $('#go').onclick = function () {
+    var b = this, ids = $$('.tc').filter(function (x) { return x.checked; }).map(function (x) { return x.value; }); b.disabled = true;
+    call('api_admSectionSave', s.section_id, { teacher_ids: ids, start: $('#st').value, end: $('#en').value, room: $('#rm').value, status: $('#op').checked ? 'เปิดสอน' : 'ปิด', day: s.day })
+      .then(function () { toast('บันทึกแล้ว'); AM.mode = 'sec'; openAdmSecs(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
+  $('#ro').onclick = function () { openAdmRoster(s.section_id); };
+}
+function openAdmRoster(sid) { admLoad(function () { return call('api_admRoster', sid); }, function (d) { AM.roster = d; renderAdmRoster(); }); }
+function renderAdmRoster() {
+  var d = AM.roster, others = AM.secs ? AM.secs.sections.filter(function (x) { return x.section_id !== d.section_id && x.status !== 'ปิด'; }) : [];
+  var rows = d.students.map(function (s) {
+    return '<div class="st"><div class="nm"><b>' + esc(s.name || s.student_id) + '</b><span>' + esc(s.student_id) + (s.linked ? ' · ลงทะเบียน LINE แล้ว' : '') + '</span></div><button class="btn small ghost" data-mv="' + esc(s.student_id) + '">ย้าย</button> <button class="btn small ghost" data-rm="' + esc(s.student_id) + '">ถอน</button></div>';
+  }).join('');
+  shell(admBar('รายชื่อ · ' + d.course_code + ' กลุ่ม ' + d.section_no) + '<div class="sub">' + d.students.length + ' คน · ลงทะเบียน LINE แล้ว ' + d.linked + '</div>' +
+    '<div class="card"><b style="color:var(--navy)">วางรายชื่อเพิ่ม (บรรทัดละ 1 คน)</b><textarea id="ro" class="in" rows="4" placeholder="64010001 ชื่อ นามสกุล"></textarea><button class="btn full" id="ad" style="margin-top:8px">เพิ่มเข้า section</button></div>' + rows +
+    '<div class="hint" style="margin-top:8px">ถอน/ย้าย: ประวัติเช็กชื่อและใบลาเดิมยังอยู่ แต่นักศึกษาไม่เห็นวิชานี้อีก</div>');
+  $('#bk').onclick = function () { AM.mode === 'roster' ? openAdmSecs() : openAdmSecs(); };
+  $('#ad').onclick = function () { var b = this; b.disabled = true; call('api_admRosterAdd', d.section_id, $('#ro').value).then(function (r) { toast('เพิ่ม ' + r.added + ' คน' + (r.bad.length ? ' · ใช้ไม่ได้ ' + r.bad.length + ' บรรทัด' : '')); openAdmRoster(d.section_id); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
+  $$('[data-rm]').forEach(function (b) { b.onclick = function () { confirmBox('ถอนนักศึกษา ' + b.getAttribute('data-rm') + ' ออกจาก section นี้?', 'ถอน').then(function (y) { if (y) call('api_admRosterRemove', d.section_id, b.getAttribute('data-rm')).then(function () { toast('ถอนแล้ว'); openAdmRoster(d.section_id); }).catch(function (e) { toast(msg(e), true); }); }); }; });
+  $$('[data-mv]').forEach(function (b) { b.onclick = function () { moveBox(b.getAttribute('data-mv'), others); }; });
+}
+function moveBox(sid, others) {
+  if (!others.length) return toast('ไม่มี section อื่นให้ย้ายไป', true);
+  var ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = '<div class="sheet"><p>ย้ายนักศึกษา ' + esc(sid) + ' ไปที่</p><select id="mt" class="in">' + others.map(function (o) { return '<option value="' + esc(o.section_id) + '">' + esc(o.course_code + ' กลุ่ม ' + o.section_no) + '</option>'; }).join('') + '</select><div class="acts" style="margin-top:12px"><button class="btn ghost" id="no">ยกเลิก</button><button class="btn" id="yes">ย้าย</button></div></div>';
+  document.body.appendChild(ov);
+  $('#no', ov).onclick = function () { ov.remove(); };
+  $('#yes', ov).onclick = function () { var to = $('#mt', ov).value; ov.remove(); call('api_admRosterMove', sid, AM.roster.section_id, to).then(function () { toast('ย้ายแล้ว'); openAdmRoster(AM.roster.section_id); }).catch(function (e) { toast(msg(e), true); }); };
+}
+
+/* ล้างข้อมูลสิ้นเทอม */
+var TAB_TH = { Enrollments: 'การลงทะเบียนเรียน', RosterPaste: 'รายชื่อที่วางไว้', LeaveRequests: 'ใบลา', LeaveGrants: 'สิทธิ์ส่งใบลาย้อนหลัง', Assignments: 'งานที่มอบหมาย',
+  AssignmentGroups: 'กลุ่มงาน', Submissions: 'งานที่ส่ง', Scores: 'คะแนน', AssignmentGrants: 'สิทธิ์ส่งงานย้อนหลัง', Attendance: 'เช็กชื่อ', AttendanceLog: 'ประวัติแก้เช็กชื่อ' };
+function openAdmClear() { admLoad(function () { return call('api_admClearInfo'); }, renderAdmClear); }
+function renderAdmClear(d) {
+  var rows = Object.keys(TAB_TH).map(function (k) { return '<div class="row" style="padding:3px 0"><span>' + esc(TAB_TH[k]) + '</span><b>' + (d.counts[k] || 0) + '</b></div>'; }).join('');
+  shell(admBar('ล้างข้อมูลสิ้นเทอม') + '<div class="card"><b style="color:var(--navy)">จะถูกล้าง</b>' + rows + '</div>' +
+    '<div class="card"><b style="color:var(--navy)">ที่เก็บไว้</b><div class="hint" style="margin-top:6px">อาจารย์ ภาคเรียน ปฏิทิน section ตารางสอน และนักศึกษาที่ผูก LINE แล้ว (' + d.linked + ' คน ไม่ต้องลงทะเบียน LINE ใหม่) · ' +
+    'นักศึกษาที่ยังไม่ผูก LINE (' + (d.students - d.linked) + ' คน) จะถูกลบออก และสร้างใหม่เองเมื่อวางรายชื่อ</div></div>' +
+    '<div class="card"><div class="hint" style="margin-bottom:8px">ระบบจะสำรองไฟล์ลง Google Drive ให้ก่อนล้างทุกครั้ง</div><label>พิมพ์คำว่า <b>ล้างข้อมูล</b> เพื่อยืนยัน</label><input id="cf" class="in" autocomplete="off">' +
+    '<button class="btn full" id="go" style="margin-top:10px;background:var(--err)">สำรองและล้างข้อมูล</button></div><div id="res"></div>');
+  $('#bk').onclick = renderAdmMenu;
+  $('#go').onclick = function () {
+    var b = this; b.disabled = true; b.textContent = 'กำลังสำรองและล้าง…';
+    call('api_admClearTerm', $('#cf').value).then(function (r) {
+      var n = 0; Object.keys(r.counts).forEach(function (k) { n += r.counts[k]; });
+      toast('ล้างแล้ว');
+      $('#res').innerHTML = '<div class="card"><b style="color:var(--ok)">ล้างเรียบร้อย</b><div class="hint" style="margin-top:6px">ล้าง ' + n + ' รายการ · ลบนักศึกษาที่ยังไม่ผูก LINE ' + r.students_removed + ' คน · เก็บไว้ ' + r.students_kept + ' คน</div>' +
+        '<div style="margin-top:8px">ไฟล์สำรอง: <a href="' + esc(r.backup_url) + '" target="_blank" rel="noopener">' + esc(r.backup_name) + '</a></div></div>';
+      b.remove(); $('#cf').value = '';
+    }).catch(function (e) { b.disabled = false; b.textContent = 'สำรองและล้างข้อมูล'; toast(msg(e), true); });
+  };
+}
+/* จัดการนักศึกษารายคน */
+function renderAdmStudents(res) {
+  res = res && res.list ? res : { total: null, linked: null, list: [], q: '' };
+  var rows = res.list.map(function (s) {
+    return '<div class="st"><div class="nm"><b>' + esc(s.name || s.student_id) + '</b><span>' + esc(s.student_id) + ' · ' + s.sections + ' section' + (s.linked ? ' · ลงทะเบียน LINE แล้ว' : '') + '</span></div>' +
+      '<button class="btn small ghost" data-ed="' + esc(s.student_id) + '" data-nm="' + esc(s.name) + '">แก้ชื่อ</button><button class="btn small ghost" data-del="' + esc(s.student_id) + '">ลบ</button></div>';
+  }).join('') || (res.q ? '<div class="empty">ไม่พบนักศึกษา</div>' : '');
+  shell(admBar('จัดการนักศึกษารายคน') + '<div class="sub">' + (res.total == null ? 'พิมพ์รหัสหรือชื่อเพื่อค้นหา' : 'ทั้งหมด ' + res.total + ' คน · ผูก LINE แล้ว ' + res.linked) + '</div>' +
+    '<div class="two"><input id="q" class="in" placeholder="รหัสนักศึกษา หรือชื่อ" value="' + esc(res.q || '') + '"><button class="btn" id="sq">ค้นหา</button></div>' + rows);
+  $('#bk').onclick = renderAdmMenu;
+  function go() { var q = $('#q').value; call('api_admStudents', q).then(function (r) { r.q = q; renderAdmStudents(r); }).catch(function (e) { toast(msg(e), true); }); }
+  $('#sq').onclick = go; $('#q').onkeydown = function (e) { if (e.key === 'Enter') go(); };
+  $$('[data-ed]').forEach(function (b) { b.onclick = function () {
+    var ov = document.createElement('div'); ov.className = 'ov';
+    ov.innerHTML = '<div class="sheet"><p>แก้ชื่อ ' + esc(b.getAttribute('data-ed')) + '</p><input id="nn" class="in" maxlength="80" value="' + esc(b.getAttribute('data-nm')) + '"><div class="acts"><button class="btn ghost" id="no">ยกเลิก</button><button class="btn" id="yes">บันทึก</button></div></div>';
+    document.body.appendChild(ov);
+    $('#no', ov).onclick = function () { ov.remove(); };
+    $('#yes', ov).onclick = function () { var v = $('#nn', ov).value; call('api_admStudentSave', b.getAttribute('data-ed'), v).then(function () { ov.remove(); toast('บันทึกแล้ว'); go(); }).catch(function (e) { toast(msg(e), true); }); };
+  }; });
+  $$('[data-del]').forEach(function (b) { b.onclick = function () {
+    confirmBox('ลบนักศึกษา ' + b.getAttribute('data-del') + '? จะถอนออกจากทุก section และต้องลงทะเบียน LINE ใหม่ (ประวัติใบลา/เช็กชื่อเดิมยังอยู่)', 'ลบ').then(function (y) {
+      if (y) call('api_admStudentDelete', b.getAttribute('data-del')).then(function () { toast('ลบแล้ว'); go(); }).catch(function (e) { toast(msg(e), true); });
+    });
+  }; });
+}
+
+function enterApp() { if (S.me && S.me.role === 'student') renderStudent(); else renderHub(); }
+function render() { if (!S.me) renderLogin(); else if (S.me.role === 'student') renderStudent(); else renderHub(); }
+
+/* ---------- เริ่มทำงาน ---------- */
+/*TICKET*/
+var BOOT_TICKET = (function () { var m = /[?&]t=([a-f0-9]{64})/.exec(location.search); if (m) { try { history.replaceState(null, '', location.pathname); } catch (e) {} } return m ? m[1] : ''; })();
+/*END_TICKET*/
+(function boot() {
+  if (BOOT_TICKET) {
+    // เข้าจาก LINE: แลกตั๋ว (ใช้ได้ครั้งเดียว) เป็นเซสชันแล้วเริ่มใช้งาน
+    $('#app').innerHTML = '<div class="empty">กำลังเข้าสู่ระบบจาก LINE…</div>';
+    api('api_ticketLogin', BOOT_TICKET, 'LINE · ' + deviceName()).then(function (r) {
+      setTok(r.token); S.token = r.token; S.me = r.user; S.cfg = r.config;
+      enterApp();
+    }).catch(function (e) { renderLogin(); toast(msg(e), true); });
+    return;
+  }
+  var t = getTok();
+  if (!t) return renderLogin();
+  S.token = t;
+  call('api_me').then(function (r) { S.me = r.user; S.cfg = r.config; enterApp(); })
+    .catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { S.token = null; renderLogin(); toast(msg(e), true); } });
+})();
+})();
+</script>
+</body>
+</html>
