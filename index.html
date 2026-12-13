@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ระบบลาและเช็กชื่อ | นิเทศศาสตร์ มรภ.เชียงใหม่</title>
+<title>Classroom | นิเทศศาสตร์ มรภ.เชียงใหม่</title>
 <style>
 :root{--blue:#1F4FB4;--navy:#0B2B6B;--line:#D8E3F6;--bg:#F3F7FD;--orange:#F7931E;--red:#C0392B;--green:#1E8E5A}
 *{box-sizing:border-box}
@@ -35,7 +35,7 @@ input.otp{text-align:center;font-size:26px;letter-spacing:8px}
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><b>ระบบลาและเช็กชื่อ</b><span>ภาควิชานิเทศศาสตร์ มรภ.เชียงใหม่</span><div class="bar"></div></div>
+  <div class="brand"><b>Classroom</b><span>ภาควิชานิเทศศาสตร์ มรภ.เชียงใหม่</span><div class="bar"></div></div>
   <div class="card" id="view"><div class="center"><div class="spin"></div><p class="muted">กำลังตรวจสอบบัญชี LINE…</p></div></div>
 </div>
 <script src="config.js"></script>
@@ -109,6 +109,8 @@ function register(prefill) {
   id.value = prefill || ''; view.appendChild(id);
   var err = el('div', { 'class': 'err' }); view.appendChild(err);
   var btn = el('button', { 'class': 'btn', type: 'button' }, 'ส่งรหัส OTP'); view.appendChild(btn);
+  var rq = el('button', { 'class': 'btn link', type: 'button' }, 'อาจารย์ใหม่ที่ยังไม่มีในระบบ? ขอสิทธิ์เข้าใช้งาน'); view.appendChild(rq);
+  rq.onclick = function () { requestAccess(/@/.test(id.value) ? id.value.trim() : ''); };
   btn.onclick = function () {
     var v = id.value.trim();
     err.textContent = '';
@@ -118,6 +120,34 @@ function register(prefill) {
       if (r.status === 'disabled') { show('🔧', 'ปิดการใช้งานผ่าน LINE ชั่วคราว', ['กรุณาเข้าผ่านลิงก์เว็บของภาควิชา']); return; }
       otp(v, r);
     }).catch(function (e) { err.textContent = e.message; btn.disabled = false; btn.textContent = 'ส่งรหัส OTP'; });
+  };
+}
+
+/* ---------- อาจารย์ใหม่: ขอสิทธิ์ ให้ผู้ดูแลระบบอนุมัติ ---------- */
+function requestAccess(prefill) {
+  view.innerHTML = '';
+  view.appendChild(el('h1', null, 'ขอสิทธิ์เข้าใช้งาน (อาจารย์)'));
+  view.appendChild(el('p', { 'class': 'muted' }, 'ส่งคำขอให้ผู้ดูแลระบบอนุมัติ เมื่อได้รับอนุมัติแล้ว กลับมาเปิดหน้านี้และลงทะเบียนด้วยอีเมลเดิม'));
+  view.appendChild(el('label', { 'for': 'qe' }, 'อีเมลมหาวิทยาลัย'));
+  var em = el('input', { id: 'qe', inputmode: 'email', autocomplete: 'off', autocapitalize: 'off', maxlength: '120', placeholder: 'name@g.cmru.ac.th' }); em.value = prefill || ''; view.appendChild(em);
+  view.appendChild(el('label', { 'for': 'qn' }, 'ชื่อ-สกุล'));
+  var nm = el('input', { id: 'qn', maxlength: '80', placeholder: 'อ.ชื่อ นามสกุล' }); view.appendChild(nm);
+  view.appendChild(el('label', null, 'ประเภทอาจารย์'));
+  var ty = el('select', { id: 'qt' }); ty.style.cssText = 'width:100%;font:inherit;padding:12px;border:1px solid #b9c9e6;border-radius:10px;background:#fff';
+  ['อาจารย์ประจำ', 'อาจารย์พิเศษ'].forEach(function (x) { var o = el('option', null, x); o.value = x === 'อาจารย์ประจำ' ? 'ประจำ' : 'พิเศษ'; ty.appendChild(o); });
+  view.appendChild(ty);
+  var err = el('div', { 'class': 'err' }); view.appendChild(err);
+  var go1 = el('button', { 'class': 'btn', type: 'button' }, 'ส่งคำขอ'); view.appendChild(go1);
+  var back = el('button', { 'class': 'btn link', type: 'button' }, 'กลับ'); view.appendChild(back);
+  back.onclick = function () { register(em.value); };
+  go1.onclick = function () {
+    err.textContent = '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())) { err.textContent = 'รูปแบบอีเมลไม่ถูกต้อง'; return; }
+    if (!nm.value.trim()) { err.textContent = 'กรุณาใส่ชื่อ-สกุล'; return; }
+    go1.disabled = true; go1.textContent = 'กำลังส่ง…';
+    post({ action: 'lineRequestAccess', email: em.value.trim(), name: nm.value.trim(), type: ty.value }).then(function () {
+      show('✅', 'ส่งคำขอแล้ว', ['รอผู้ดูแลระบบอนุมัติ แล้วกลับมาเปิดระบบนี้ใหม่ด้วยอีเมล ' + em.value.trim()]);
+    }).catch(function (e) { err.textContent = e.message; go1.disabled = false; go1.textContent = 'ส่งคำขอ'; });
   };
 }
 
