@@ -119,6 +119,14 @@ h1,h2,h3{margin:0}
 textarea.in{resize:vertical;min-height:84px}
 select.in{appearance:auto}
 .two{display:flex;gap:8px;margin-top:10px}.two .btn{flex:1}
+.two>.field{flex:1 1 0;min-width:0}
+.chip.wkp{cursor:pointer;border:1.5px solid var(--line,#cbd5e1);background:#fff;font:inherit}.chip.wkp.on{background:var(--navy,#1e3a5f);color:#fff;border-color:var(--navy,#1e3a5f)}
+.gtabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.gtabs button{flex:0 0 auto}.stp{display:flex;align-items:center;gap:10px}.stp b{min-width:28px;text-align:center}
+.tools3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tools3 .btn{width:100%;padding:9px 0}
+input[type=date].in,input[type=time].in{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:46px;display:block}
+html,body{overflow-x:hidden}
+.card.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dth{font-size:12px;color:var(--muted);margin-top:3px}
 .btn.danger{color:var(--err);border-color:#F0C4C0}
 .lnk{background:none;border:0;color:var(--blue);padding:0;text-decoration:underline}
 img.att{max-width:100%;max-height:360px;border-radius:10px;border:1px solid var(--line);margin-top:8px;display:block}
@@ -207,6 +215,11 @@ function shell(inner, dock) {
     '<div class="who"><button class="who-btn" id="who">' + esc(S.me.name) + '</button><div class="menu hide" id="menu">' +
     '<div class="info"><b>' + esc(S.me.name) + '</b>' + esc(S.me.email) + '</div><button id="out">ออกจากระบบ</button></div></div></div></div>' +
     '<div class="wrap">' + inner + '</div>' + (dock ? '<div class="dock"><div class="dock-in">' + dock + '</div></div>' : '');
+  $$('input[type=date].in').forEach(function (i) {
+    var d = document.createElement('div'); d.className = 'dth'; i.parentNode.appendChild(d);
+    var f = function () { d.textContent = i.value ? fmtDate(i.value) : ''; };
+    i.addEventListener('input', f); i.addEventListener('change', f); f();
+  });
   if (home) $('#home').onclick = renderHub;
   $('#who').onclick = function (e) { e.stopPropagation(); $('#menu').classList.toggle('hide'); };
   document.onclick = function () { var m = $('#menu'); if (m) m.classList.add('hide'); };
@@ -262,11 +275,11 @@ function renderHome() {
   var cards = S.data.sections.map(function (s) {
     var p = progress(s);
     return '<div class="card"><div class="row"><b>' + esc(s.course_code) + '</b><span class="chip">Section ' + esc(s.section_no) + '</span></div>' +
-      '<div>' + esc(s.name_th) + '</div>' +
+      '<div style="margin-top:6px"><span class="chip ' + (p.done < p.due ? 'warn' : 'ok') + '">เช็กแล้ว ' + p.done + '/' + p.due + ' สัปดาห์</span></div>' +
+      '<div style="margin-top:6px">' + esc(s.name_th) + '</div>' +
       '<div class="muted" style="font-size:14px">' + esc([s.day, s.start && s.end ? s.start + '–' + s.end : '', s.room ? 'ห้อง ' + s.room : '', s.students + ' คน'].filter(Boolean).join(' · ')) + '</div>' +
-      '<div class="row" style="margin-top:10px"><span class="chip ' + (p.done < p.due ? 'warn' : 'ok') + '">เช็กแล้ว ' + p.done + '/' + p.due + ' สัปดาห์</span>' +
-      '<span class="acts"><button class="btn small ghost" data-a="' + esc(s.section_id) + '">งาน</button> <button class="btn small ghost" data-t="' + esc(s.section_id) + '">ตาราง</button> <button class="btn small ghost" data-l="' + esc(s.section_id) + '">ใบลา' + (s.pending_leaves ? ' <span class="chip warn">' + s.pending_leaves + '</span>' : '') + '</button> ' +
-      '<button class="btn small" data-s="' + esc(s.section_id) + '">เช็กชื่อ</button></span></div></div>';
+      '<div class="tools3"><button class="btn small ghost" data-a="' + esc(s.section_id) + '">งาน</button><button class="btn small ghost" data-t="' + esc(s.section_id) + '">สัปดาห์</button><button class="btn small ghost" data-l="' + esc(s.section_id) + '">ใบลา' + (s.pending_leaves ? ' <span class="chip warn">' + s.pending_leaves + '</span>' : '') + '</button></div>' +
+      '<button class="btn full" style="margin-top:8px" data-s="' + esc(s.section_id) + '">เช็กชื่อ</button></div>';
   }).join('');
   shell('<div class="bar"><button class="back" id="hb">‹ กลับ</button><h2>รายวิชาที่สอน</h2><button class="btn small" id="addc">+ เพิ่มรายวิชา</button></div>' +
     (cards || '<div class="empty">ยังไม่มีรายวิชาที่คุณสอนในภาคเรียนนี้<br>กรุณาติดต่อเจ้าหน้าที่ภาควิชา</div>'));
@@ -322,13 +335,14 @@ function renderAtt() {
     list = a.students.map(function (st) {
       var v = S.marks[st.student_id] || '', on = v === 'มา';
       var tag = v && !on ? '<span class="chip ' + (v === 'ลา' ? '' : v === 'ขาด' ? 'err' : 'warn') + '">' + esc(v) + (v === 'ลา' && st.preset === 'ลา' ? ' (อนุญาตแล้ว)' : '') + '</span>' : '';
+      tag = pctChip(st.att) + tag;
       return '<div class="st"><button class="box' + (on ? ' on' : '') + '" data-t="' + esc(st.student_id) + '" aria-label="มา">' + (on ? '✓' : '') + '</button>' +
         '<div class="nm"><b>' + esc(st.name) + '</b><span>' + esc(st.student_id) + '</span></div>' + tag + '</div>';
     }).join('');
   } else {
     list = a.students.map(function (st) {
       var v = S.marks[st.student_id] || '';
-      return '<div class="st col"><div class="top2"><b>' + esc(st.name) + '</b><span>' + esc(st.student_id) + '</span></div><div class="opts">' +
+      return '<div class="st col"><div class="top2"><b>' + esc(st.name) + '</b><span>' + esc(st.student_id) + '</span>' + pctChip(st.att) + '</div><div class="opts">' +
         ['มา', 'ขาด', 'ลา', 'สาย'].map(function (o, i) { return '<button class="s' + (i + 1) + (v === o ? ' on' : '') + '" data-o="' + o + '" data-i="' + esc(st.student_id) + '">' + o + '</button>'; }).join('') + '</div></div>';
     }).join('');
   }
@@ -377,6 +391,7 @@ function confirmSave() {
 
 /* ====================== ใบลา: นักศึกษา ====================== */
 var SV = { courses: null, cd: null, hist: [], tab: 'weeks', form: null };
+function pctChip(a) { if (!a || (a.level !== 'warn' && a.level !== 'block')) return ''; return '<span class="chip ' + (a.level === 'block' ? 'err' : 'warn') + '">เข้าเรียน ' + a.pct + '%</span>'; }
 function stChip(st) { return st === 'อนุญาต' ? 'ok' : st === 'ไม่อนุญาต' ? 'err' : st === 'ยกเลิก' ? 'gray' : 'warn'; }
 function attChip(a) { return a === 'มา' ? 'ok' : a === 'ขาด' ? 'err' : a === 'สาย' ? 'warn' : ''; }
 function flagChips(flags, forTeacher) {
@@ -398,7 +413,7 @@ function whenLine(c) { return [c.day, c.start && c.end ? c.start + '–' + c.end
 function renderCourses() {
   var cards = SV.courses.courses.map(function (c) {
     return '<div class="card tap" data-c="' + esc(c.section_id) + '"><div class="row"><b>' + esc(c.course_code) + ' · กลุ่ม ' + esc(c.section_no) + '</b>' +
-      '<span class="chip ' + (c.quota_used >= c.quota_total ? 'warn' : '') + '">ลาแล้ว ' + c.quota_used + '/' + c.quota_total + '</span></div>' + (c.todo ? '<div class="chips"><span class="chip warn">งานค้างส่ง ' + c.todo + '</span></div>' : '') +
+      '<span class="chip ' + (c.quota_used >= c.quota_total ? 'warn' : '') + '">ลาแล้ว ' + c.quota_used + '/' + c.quota_total + '</span></div>' + (c.att && (c.att.level === 'warn' || c.att.level === 'block') ? '<div class="chips">' + pctChip(c.att) + '</div>' : '') + (c.todo ? '<div class="chips"><span class="chip warn">งานค้างส่ง ' + c.todo + '</span></div>' : '') +
       '<div>' + esc(c.name_th) + '</div><div class="muted" style="font-size:14px">' + esc(whenLine(c)) + '</div>' +
       '<div class="muted" style="font-size:14px">' + esc(c.teachers.join(', ')) + '</div></div>';
   }).join('');
@@ -416,7 +431,8 @@ function openCourse(sid, tab) {
 }
 function renderCourse() {
   var c = SV.cd, sm = c.summary;
-  var head = '<div class="card"><b style="color:var(--navy)">สรุปของฉัน</b><div class="chips">' +
+  var ai = c.att || {}, aw = ai.level === 'block' ? '<div class="notice err">ร้อยละการเข้าเรียนของคุณ ' + ai.pct + '% ต่ำกว่า 60% จึงส่งใบลาไม่ได้ กรุณาติดต่อผู้สอน</div>' : ai.level === 'warn' ? '<div class="notice">⚠ ร้อยละการเข้าเรียนของคุณ ' + ai.pct + '% ต่ำกว่า 80% หากต่ำกว่า 60% จะส่งใบลาไม่ได้</div>' : '';
+  var head = aw + '<div class="card"><b style="color:var(--navy)">สรุปของฉัน</b><div class="chips">' +
     '<span class="chip ok">มา ' + sm['มา'] + '</span><span class="chip warn">สาย ' + sm['สาย'] + '</span><span class="chip">ลา ' + sm['ลา'] + '</span><span class="chip err">ขาด ' + sm['ขาด'] + '</span></div>' +
     '<div class="hint">ลาแล้ว ' + c.quota_used + ' จากโควตา ' + c.quota_total + ' ครั้ง · การลาเป็นการแจ้งผู้สอน ผู้สอนเป็นผู้พิจารณา</div></div>';
   var tabs = '<div class="seg"><button data-tab="weeks" class="' + (SV.tab === 'weeks' ? 'on' : '') + '">สัปดาห์</button><button data-tab="hist" class="' + (SV.tab === 'hist' ? 'on' : '') + '">ประวัติการลา' + (SV.hist.length ? ' (' + SV.hist.length + ')' : '') + '</button><button data-tab="asg" class="' + (SV.tab === 'asg' ? 'on' : '') + '">งาน' + (SV.asgTodo ? ' (' + SV.asgTodo + ')' : '') + '</button></div>';
@@ -554,7 +570,7 @@ function renderInbox() {
   var rows = d.requests.map(function (r) {
     return '<div class="card tap" data-r="' + esc(r.request_id) + '"><div class="row"><b>' + esc(r.name || r.student_id) + '</b><span class="chip ' + stChip(r.status) + '">' + esc(r.status) + '</span></div>' +
       '<div class="muted" style="font-size:14px">' + esc(r.student_id) + ' · สัปดาห์ ' + r.week_no + ' (' + esc(fmtDate(r.date)) + ') · ' + esc(r.type) + '</div>' +
-      '<div class="chips">' + flagChips(r.flags, true) + (r.orig_type !== r.type ? '<span class="chip">เปลี่ยนจาก ' + esc(r.orig_type) + '</span>' : '') + '</div></div>';
+      '<div class="chips">' + pctChip(r.att) + flagChips(r.flags, true) + (r.orig_type !== r.type ? '<span class="chip">เปลี่ยนจาก ' + esc(r.orig_type) + '</span>' : '') + '</div></div>';
   }).join('');
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>ใบลา · ' + esc(d.course_code) + ' กลุ่ม ' + esc(d.section_no) + '</h2></div>' +
     '<button class="btn ghost full" id="gr" style="margin-bottom:12px">เปิดให้ลาย้อนหลัง (รายคน)</button>' +
@@ -576,7 +592,7 @@ function renderDetail() {
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>พิจารณาใบลา</h2></div>' +
     '<div class="card"><b style="color:var(--navy)">' + esc(r.student_id) + ' ' + esc(r.name) + '</b>' +
     '<div class="muted" style="font-size:14px">สัปดาห์ ' + r.week_no + ' (' + esc(fmtDate(r.date)) + ') · ส่งเมื่อ ' + esc(fmtStamp(r.submitted_at)) + '</div>' +
-    '<div class="chips"><span class="chip">' + esc(r.type) + '</span><span class="chip ' + stChip(r.status) + '">' + esc(r.status) + '</span>' + flagChips(r.flags, true) + '</div>' +
+    '<div class="chips"><span class="chip">' + esc(r.type) + '</span><span class="chip ' + stChip(r.status) + '">' + esc(r.status) + '</span>' + pctChip(r.att) + flagChips(r.flags, true) + '</div>' +
     '<div class="muted" style="font-size:14px;margin-top:6px">ลาแล้ว ' + r.quota_used + ' จากโควตา ' + r.quota_total + ' ครั้ง (ไม่นับลาไปราชการ)</div></div>' +
     '<div class="card"><b>เหตุผล</b><div>' + esc(r.reason) + '</div>' + (r.has_file ? '<div style="margin-top:8px"><button class="btn small ghost" id="im">ดูรูปที่แนบ</button></div>' : '') + '</div>' + decided +
     (pend ? '<div class="field"><label>ประเภทที่บันทึก (เปลี่ยนได้ เช่น เป็นลาไปราชการ)</label><div class="rads three">' + types + '</div></div>' +
@@ -596,7 +612,7 @@ function decide(dec) {
 }
 function openGrant(sid) {
   $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
-  call('api_grantList', sid).then(function (d) { TV.grant = d; TV.gsel = { student: '', weeks: {} }; renderGrant(); })
+  call('api_grantList', sid).then(function (d) { TV.grant = d; TV.gsel = { student: '', weeks: {}, pick: {} }; renderGrant(); })
     .catch(function (e) { toast(msg(e), true); openInbox(sid); });
 }
 function renderGrant() {
@@ -612,13 +628,31 @@ function renderGrant() {
     return '<div class="card"><div class="row"><span><b>' + esc(x.student_id) + ' ' + esc(x.name) + '</b><br><span class="muted" style="font-size:13.5px">สัปดาห์ ' + x.week_no + ' · เปิดโดย ' + esc(x.granted_by) + ' · ' + esc(fmtStamp(x.granted_at)) + '</span></span>' +
       '<button class="btn small ghost danger" data-rv="' + esc(x.student_id) + '|' + x.week_no + '">ปิด</button></div></div>';
   }).join('');
+  var pk = sel.pick, np = Object.keys(pk).filter(function (k) { return pk[k]; }).length;
+  var ab = (g.absent || []).map(function (s) {
+    var chips = s.weeks.map(function (w) {
+      var k = s.student_id + '|' + w.week_no;
+      return w.granted ? '<span class="chip ok">สัปดาห์ ' + w.week_no + ' · เปิดแล้ว</span>' :
+        '<button type="button" class="chip wkp' + (pk[k] ? ' on' : '') + '" data-pk="' + esc(k) + '">' + (pk[k] ? '✓ ' : '') + 'สัปดาห์ ' + w.week_no + '</button>';
+    }).join('');
+    return '<div class="card"><div class="row"><span><b>' + esc(s.name || s.student_id) + '</b><br><span class="muted" style="font-size:13.5px">' + esc(s.student_id) + ' · ขาด ' + s.weeks.length + ' ครั้ง</span></span>' + pctChip(s.att) + '</div><div class="chips" style="margin-top:8px">' + chips + '</div></div>';
+  }).join('');
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>เปิดให้ลาย้อนหลัง</h2></div>' +
     '<div class="sub">' + esc(g.course_code) + ' กลุ่ม ' + esc(g.section_no) + ' · นักศึกษาจะเห็นสัปดาห์นั้นในฟอร์มส่งใบลา และใบลาจะติดป้าย "ย้อนหลัง"</div>' +
+    '<h3 style="margin:6px 0 8px;font-size:15px;color:var(--navy)">นักศึกษาที่ขาดเรียน</h3>' + (ab || '<div class="hint">ยังไม่มีนักศึกษาที่ขาดเรียน</div>') +
+    '<button class="btn full" id="pk"' + (np ? '' : ' disabled') + ' style="margin:8px 0 16px">เปิดให้ลาย้อนหลัง ' + (np ? np + ' รายการ' : '') + '</button>' +
+    '<h3 style="margin:6px 0 8px;font-size:15px;color:var(--navy)">เปิดรายคน (รวมสัปดาห์ที่ยังไม่ถึง)</h3>' +
     '<div class="field"><label>นักศึกษา</label><select id="st" class="in">' + opts + '</select></div>' +
     (sel.student ? '<div class="field"><label>สัปดาห์ที่เปิดให้</label>' + wks + '</div>' : '') +
     '<button class="btn full" id="ok"' + (n ? '' : ' disabled') + '>เปิดให้ส่งใบลา ' + (n ? n + ' สัปดาห์' : '') + '</button>' +
     '<h3 style="margin:18px 0 8px;font-size:15px;color:var(--navy)">เปิดไว้แล้ว</h3>' + (list || '<div class="hint">ยังไม่มี</div>'));
   $('#bk').onclick = function () { openInbox(g.section_id); };
+  $$('[data-pk]').forEach(function (b) { b.onclick = function () { var k = b.getAttribute('data-pk'); pk[k] = !pk[k]; renderGrant(); }; });
+  $('#pk').onclick = function () {
+    var items = Object.keys(pk).filter(function (k) { return pk[k]; }).map(function (k) { var p = k.split('|'); return { student_id: p[0], week_no: +p[1] }; });
+    var b = this; b.disabled = true;
+    call('api_grantBulk', g.section_id, items).then(function (r) { toast('เปิดให้แล้ว ' + r.added + ' รายการ'); openGrant(g.section_id); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
+  };
   $('#st').onchange = function () { sel.student = this.value; sel.weeks = {}; renderGrant(); };
   $$('[data-w]').forEach(function (c) { c.onchange = function () { sel.weeks[c.getAttribute('data-w')] = c.checked; renderGrant(); }; });
   $('#ok').onclick = function () {
@@ -803,16 +837,50 @@ function renderAsgForm() {
   };
 }
 function openGroups(aid) {
-  call('api_groupsGet', aid).then(function (g) { AS.groups = { aid: aid, d: g, map: {} }; g.students.forEach(function (s) { AS.groups.map[s.student_id] = s.group_no || ''; }); renderGroups(); }).catch(function (e) { toast(msg(e), true); });
+  call('api_groupsGet', aid).then(function (g) {
+    var map = {}, mx = 0; g.students.forEach(function (s) { map[s.student_id] = s.group_no || ''; if (s.group_no > mx) mx = s.group_no; });
+    AS.groups = { aid: aid, d: g, map: map, n: Math.max(mx, 2), sel: 1, q: '' }; renderGroups();
+  }).catch(function (e) { toast(msg(e), true); });
 }
 function renderGroups() {
-  var G = AS.groups, rows = G.d.students.map(function (s) {
-    return '<div class="st"><div class="nm"><b>' + esc(s.name || s.student_id) + '</b><span>' + esc(s.student_id) + '</span></div><input class="in gin" data-s="' + esc(s.student_id) + '" type="number" min="1" max="99" placeholder="กลุ่ม" style="width:84px" value="' + esc(G.map[s.student_id]) + '"></div>';
+  var G = AS.groups, d = G.d, map = G.map, sub = d.submitted_groups || [];
+  var cnt = function (k) { return d.students.filter(function (s) { return map[s.student_id] === k; }).length; };
+  var none = d.students.filter(function (s) { return !map[s.student_id]; }).length;
+  var tabs = ''; for (var k = 1; k <= G.n; k++) tabs += '<button class="btn small ' + (G.sel === k ? '' : 'ghost') + '" data-gt="' + k + '">กลุ่ม ' + k + ' (' + cnt(k) + ')</button>';
+  var mem = d.students.filter(function (s) { return map[s.student_id] === G.sel; }).map(function (s) {
+    return '<div class="st"><div class="nm"><b>' + esc(s.name || s.student_id) + '</b><span>' + esc(s.student_id) + '</span></div><button class="btn small ghost danger" data-rm="' + esc(s.student_id) + '">นำออก</button></div>';
   }).join('');
-  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>จัดกลุ่ม · ' + esc(G.d.title) + '</h2></div><div class="hint" style="margin-bottom:8px">ใส่เลขกลุ่มให้นักศึกษาแต่ละคน (เว้นว่าง = ยังไม่จัดกลุ่ม) · กลุ่มที่ส่งงานแล้วต้องมีสมาชิกอยู่</div>' + rows, '<button class="btn full" id="go">บันทึกกลุ่ม</button>');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>จัดกลุ่ม · ' + esc(d.title) + '</h2></div>' +
+    '<div class="card"><div class="row"><b>จำนวนกลุ่ม</b><span class="stp"><button class="btn small ghost" id="gm" aria-label="ลดกลุ่ม">−</button><b>' + G.n + '</b><button class="btn small ghost" id="gp" aria-label="เพิ่มกลุ่ม">+</button></span></div>' +
+    '<div class="chips"><span class="chip ' + (none ? 'warn' : 'ok') + '">ยังไม่จัดกลุ่ม ' + none + ' คน</span></div></div>' +
+    '<div class="gtabs">' + tabs + '</div>' +
+    '<div class="card"><b>กลุ่ม ' + G.sel + '</b>' + (sub.indexOf(G.sel) >= 0 ? ' <span class="chip ok">ส่งงานแล้ว</span>' : '') + (mem || '<div class="hint" style="margin-top:6px">ยังไม่มีสมาชิก ค้นหาด้านล่างแล้วแตะชื่อเพื่อเพิ่ม</div>') + '</div>' +
+    '<div class="field"><label>ค้นหาเพิ่มเข้ากลุ่ม ' + G.sel + '</label><input class="in" id="gq" placeholder="พิมพ์ชื่อหรือรหัสนักศึกษา" value="' + esc(G.q) + '"></div><div id="gr"></div>',
+    '<button class="btn full" id="go">บันทึกกลุ่ม</button>');
+  function drawRes() {
+    var q = G.q.trim().toLowerCase(), box = $('#gr');
+    if (!q) { box.innerHTML = ''; return; }
+    var rs = d.students.filter(function (s) { return map[s.student_id] !== G.sel && ((s.name || '').toLowerCase().indexOf(q) >= 0 || s.student_id.indexOf(q) >= 0); }).slice(0, 8);
+    box.innerHTML = rs.map(function (s) {
+      var o = map[s.student_id];
+      return '<div class="card tap" data-add="' + esc(s.student_id) + '"><b>' + esc(s.name || s.student_id) + '</b> <span class="muted">' + esc(s.student_id) + '</span><div class="muted" style="font-size:13px">' + (o ? 'อยู่กลุ่ม ' + o + ' · ย้ายมาที่นี่' : 'แตะเพื่อเพิ่ม') + '</div></div>';
+    }).join('') || '<div class="hint">ไม่พบรายชื่อ</div>';
+    $$('[data-add]').forEach(function (b) { b.onclick = function () { map[b.getAttribute('data-add')] = G.sel; G.q = ''; renderGroups(); }; });
+  }
+  drawRes();
+  $('#gq').oninput = function () { G.q = this.value; drawRes(); };
   $('#bk').onclick = function () { openAsgList(S.secId); };
+  $$('[data-gt]').forEach(function (b) { b.onclick = function () { G.sel = +b.getAttribute('data-gt'); G.q = ''; renderGroups(); }; });
+  $$('[data-rm]').forEach(function (b) { b.onclick = function () { map[b.getAttribute('data-rm')] = ''; renderGroups(); }; });
+  $('#gp').onclick = function () { if (G.n < 30) { G.n++; G.sel = G.n; renderGroups(); } };
+  $('#gm').onclick = function () {
+    if (G.n <= 1) return;
+    if (sub.indexOf(G.n) >= 0) { toast('กลุ่ม ' + G.n + ' ส่งงานแล้ว ลดไม่ได้', true); return; }
+    d.students.forEach(function (s) { if (map[s.student_id] === G.n) map[s.student_id] = ''; });
+    G.n--; if (G.sel > G.n) G.sel = G.n; renderGroups();
+  };
   $('#go').onclick = function () {
-    var by = {}; $$('.gin').forEach(function (i) { var n = +i.value; if (n) (by[n] = by[n] || []).push(i.getAttribute('data-s')); });
+    var by = {}; d.students.forEach(function (s) { var n = map[s.student_id]; if (n) (by[n] = by[n] || []).push(s.student_id); });
     var groups = Object.keys(by).map(function (k) { return { group_no: +k, members: by[k] }; });
     var b = this; b.disabled = true;
     call('api_groupsSave', G.aid, groups).then(function (r) { toast('บันทึกแล้ว ' + r.groups + ' กลุ่ม'); openAsgList(S.secId); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
@@ -823,6 +891,8 @@ function openGrade(aid) {
 }
 function renderGrade() {
   var d = AS.grade.d;
+  var cs = { ok: 0, late: 0, no: 0 }; d.subjects.forEach(function (u) { if (u.link) { if (u.late) cs.late++; else cs.ok++; } else cs.no++; });
+  var sumChips = '<div class="chips" style="margin:0 0 10px"><span class="chip ok">ส่งแล้ว ' + cs.ok + '</span><span class="chip warn">ส่งช้า ' + cs.late + '</span><span class="chip err">ยังไม่ส่ง ' + cs.no + '</span>' + (d.kind === 'กลุ่ม' && d.ungrouped.length ? '<span class="chip">ยังไม่จัดกลุ่ม ' + d.ungrouped.length + ' คน</span>' : '') + '</div>';
   var cards = d.subjects.map(function (u, i) {
     var sc = u.score === 'ต่างกัน' ? '' : (u.score === null ? '' : u.score);
     var mem = d.kind === 'กลุ่ม' ? '<div class="hint" style="margin:6px 0 2px">คะแนนรายบุคคล (เว้นว่าง = ใช้คะแนนกลุ่ม)</div>' + u.members.map(function (m) {
@@ -837,6 +907,7 @@ function renderGrade() {
   }).join('');
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(d.title) + '</h2></div>' +
     '<div class="card"><div class="row"><span>คะแนนเต็ม ' + d.max_score + ' · ' + (d.released ? 'ปล่อยคะแนนให้นักศึกษาแล้ว' : 'นักศึกษายังไม่เห็นคะแนน') + '</span><button class="btn small ' + (d.released ? 'ghost' : '') + '" id="rl">' + (d.released ? 'ซ่อนคะแนน' : 'ปล่อยคะแนน') + '</button></div></div>' +
+    sumChips +
     (d.ungrouped.length ? '<div class="notice">นักศึกษา ' + d.ungrouped.length + ' คนยังไม่ได้จัดกลุ่ม</div>' : '') + (cards || '<div class="empty">ยังไม่มีผู้ส่งงาน</div>'));
   $('#bk').onclick = function () { openAsgList(S.secId); };
   $('#rl').onclick = function () { var on = !d.released; call('api_releaseScores', AS.grade.aid, on).then(function () { toast(on ? 'ปล่อยคะแนนแล้ว' : 'ซ่อนคะแนนแล้ว'); openGrade(AS.grade.aid); }).catch(function (e) { toast(msg(e), true); }); };
@@ -975,8 +1046,7 @@ function termForm(c) {
     '<div class="field"><label>รหัสภาคเรียน</label><input id="ti" class="in" placeholder="เช่น 2-2569" value="' + esc(c ? c.term_id : '') + '"' + (c ? ' readonly' : '') + '></div>' +
     '<div class="field"><label>ชื่อ</label><input id="tn" class="in" maxlength="60" placeholder="ภาค 2/2569" value="' + esc(c ? c.name : '') + '"></div>' +
     '<div class="two"><div class="field"><label>วันเปิด</label><input id="ts" class="in" type="date" value="' + esc(c ? c.start : '') + '"></div><div class="field"><label>วันปิด</label><input id="te" class="in" type="date" value="' + esc(c ? c.end : '') + '"></div></div>' +
-    '<label class="row card"><span>ตั้งเป็นภาคเรียนปัจจุบัน</span><input id="tc" type="checkbox"' + (c ? ' checked' : '') + '></label>' +
-    '<button class="btn full" id="go">บันทึก</button>');
+    '<label class="row card"><span>ตั้งเป็นภาคเรียนปัจจุบัน</span><input id="tc" type="checkbox"' + (c ? ' checked' : '') + '></label>', '<button class="btn full" id="go">บันทึก</button>');
   $('#bk').onclick = renderAdmTerm;
   $('#go').onclick = function () { var b = this; b.disabled = true; call('api_admTermSave', { term_id: $('#ti').value, name: $('#tn').value, start: $('#ts').value, end: $('#te').value, current: $('#tc').checked }).then(function () { toast('บันทึกแล้ว'); openAdmTerm(); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
 }
