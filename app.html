@@ -122,6 +122,8 @@ select.in{appearance:auto}
 .two>.field{flex:1 1 0;min-width:0}
 .chip.wkp{cursor:pointer;border:1.5px solid var(--line,#cbd5e1);background:#fff;font:inherit}.chip.wkp.on{background:var(--navy,#1e3a5f);color:#fff;border-color:var(--navy,#1e3a5f)}
 .gtabs{display:flex;gap:6px;overflow-x:auto;margin:8px 0}.gtabs button{flex:0 0 auto}.stp{display:flex;align-items:center;gap:10px}.stp b{min-width:28px;text-align:center}
+.chip.cat{background:#EAF0FF;color:#1F4FB4}.chip.catf{cursor:pointer;border:1.5px solid #cbd5e1;background:#fff;font:inherit;font-size:13px}.chip.catf.on{background:#1F4FB4;color:#fff;border-color:#1F4FB4}
+.tbl{overflow-x:auto;margin:8px 0}.tbl table{border-collapse:collapse;font-size:13px;min-width:100%}.tbl th,.tbl td{border-bottom:1px solid #e3e8f4;padding:6px 8px;text-align:left;white-space:nowrap}.tbl th{background:#F3F7FF;color:#0b2b6b;position:sticky;top:0}.tbl td.n,.tbl th.n{text-align:right}.tbl td.miss{color:#B45309}
 .tools3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}.tools3 .btn{width:100%;padding:9px 0}
 input[type=date].in,input[type=time].in{min-width:0;max-width:100%;-webkit-appearance:none;appearance:none;min-height:46px;display:block}
 html,body{overflow-x:hidden}
@@ -425,8 +427,8 @@ function renderCourses() {
 function openCourse(sid, tab) {
   $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
   Promise.all([call('api_courseDetail', sid), call('api_myLeaves', sid)]).then(function (r) {
-    SV.cd = r[0]; SV.hist = r[1]; SV.tab = tab || 'weeks'; SV.asg = null; SV.asgTodo = 0;
-    if (SV.tab === 'asg') loadAsg(); else { renderCourse(); call('api_myAssignments', sid).then(function (a) { SV.asg = a.assignments; SV.asgTodo = a.assignments.filter(function (x) { return x.state === 'ยังไม่ส่ง'; }).length; if (SV.tab === 'weeks') renderCourse(); }).catch(function () {}); }
+    SV.cd = r[0]; SV.hist = r[1]; SV.tab = tab || 'weeks'; SV.asg = null; SV.asgTodo = 0; SV.catf = '';
+    if (SV.tab === 'asg') loadAsg(); else { renderCourse(); call('api_myAssignments', sid).then(function (a) { SV.asg = a.assignments; SV.cats = a.cats || []; SV.asgTodo = a.assignments.filter(function (x) { return x.state === 'ยังไม่ส่ง'; }).length; if (SV.tab === 'weeks') renderCourse(); }).catch(function () {}); }
   }).catch(function (e) { if (!/AUTH_REQUIRED/.test(msg(e))) { toast(msg(e), true); renderCourses(); } });
 }
 function renderCourse() {
@@ -440,6 +442,7 @@ function renderCourse() {
     '<div class="sub">' + esc(c.name_th) + '<br>' + esc(whenLine(c)) + '</div>' + head + tabs + (SV.tab === 'weeks' ? weeksHtml() : SV.tab === 'hist' ? histHtml() : asgHtml()));
   $('#bk').onclick = renderCourses;
   $$('[data-tab]').forEach(function (b) { b.onclick = function () { SV.tab = b.getAttribute('data-tab'); if (SV.tab === 'asg') loadAsg(); else renderCourse(); }; });
+  $$('[data-cf]').forEach(function (b) { b.onclick = function () { SV.catf = b.getAttribute('data-cf'); renderCourse(); }; });
   $$('[data-sub]').forEach(function (b) { b.onclick = function () { openSubmit(b.getAttribute('data-sub')); }; });
   $$('[data-new]').forEach(function (b) { b.onclick = function () { openForm(+b.getAttribute('data-new'), null); }; });
   $$('[data-edit]').forEach(function (b) { b.onclick = function () { openForm(+b.getAttribute('data-week'), b.getAttribute('data-edit')); }; });
@@ -673,21 +676,29 @@ function renderGrant() {
 /* ====================== ขั้นที่ 6: งาน / รายวิชา / ตาราง ====================== */
 var AS = { list: null, form: null, grade: null, groups: null }, AD = { cat: null, f: null }, WK = { d: null, edit: null };
 function dtLocal(ms) { return new Date(ms + 7 * 3600000).toISOString().slice(0, 16); }
-function asgChip(st) { return st === 'ส่งแล้ว' ? 'ok' : st === 'ส่งช้า' ? 'warn' : st === 'ยังไม่ส่ง' ? 'warn' : 'gray'; }
+function asgChip(st) { return st === 'ส่งแล้ว' || st === 'ประกาศแล้ว' ? 'ok' : st === 'ส่งช้า' ? 'warn' : st === 'ยังไม่ส่ง' ? 'warn' : 'gray'; }
 function asgPoint(v) { return v.score !== undefined ? '<div class="notice" style="background:#E3F4EC;border-color:#BFE3D0;color:#14573A;margin-top:8px"><b>คะแนน ' + v.score + ' / ' + v.max_score + '</b>' + (v.comment ? '<br>' + esc(v.comment) : '') + '</div>' : ''; }
 
 /* ---------- นักศึกษา ---------- */
 function loadAsg() {
-  call('api_myAssignments', SV.cd.section_id).then(function (a) { SV.asg = a.assignments; SV.asgTodo = a.assignments.filter(function (x) { return x.state === 'ยังไม่ส่ง'; }).length; SV.tab = 'asg'; renderCourse(); })
+  call('api_myAssignments', SV.cd.section_id).then(function (a) { SV.asg = a.assignments; SV.cats = a.cats || []; SV.asgTodo = a.assignments.filter(function (x) { return x.state === 'ยังไม่ส่ง'; }).length; SV.tab = 'asg'; renderCourse(); })
     .catch(function (e) { toast(msg(e), true); });
+}
+function asgTop() {
+  var cs = SV.cats || [], used = {}; SV.asg.forEach(function (v) { used[v.category || 'คะแนนเก็บ'] = 1; });
+  var names = Object.keys(used), h = '';
+  if (cs.length) h += '<div class="card"><b style="color:var(--navy)">คะแนนที่ประกาศแล้ว</b><div class="chips">' + cs.map(function (c) { return '<span class="chip cat">' + esc(c.category) + ' ' + c.earned + '/' + c.max + '</span>'; }).join('') + '</div></div>';
+  if (names.length > 1) h += '<div class="chips" style="margin:0 0 8px"><button class="chip catf' + (SV.catf ? '' : ' on') + '" data-cf="">ทั้งหมด</button>' + names.map(function (n) { return '<button class="chip catf' + (SV.catf === n ? ' on' : '') + '" data-cf="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>';
+  return h;
 }
 function asgHtml() {
   if (!SV.asg) return '<div class="empty">กำลังโหลดงาน…</div>';
   if (!SV.asg.length) return '<div class="empty">ยังไม่มีงานที่ผู้สอนมอบหมาย</div>';
-  return SV.asg.map(function (v) {
+  var shown = SV.asg.filter(function (v) { return !SV.catf || v.category === SV.catf; });
+  return asgTop() + shown.map(function (v) {
     return '<div class="card"><div class="row"><b>' + esc(v.title) + '</b><span class="chip ' + asgChip(v.state) + '">' + esc(v.state) + '</span></div>' +
-      '<div class="chips"><span class="chip">' + esc(v.kind) + '</span><span class="chip">เต็ม ' + v.max_score + '</span></div>' +
-      '<div class="muted" style="font-size:13.5px">ส่งภายใน ' + esc(fmtStamp(v.due + ':00')) + (v.reopened ? ' · ผู้สอนเปิดให้ส่งแล้ว' : '') + '</div>' +
+      '<div class="chips"><span class="chip cat">' + esc(v.category || 'คะแนนเก็บ') + '</span>' + (v.no_submit ? '<span class="chip">ผู้สอนกรอกคะแนน</span>' : '<span class="chip">' + esc(v.kind) + '</span>') + '<span class="chip">เต็ม ' + v.max_score + '</span></div>' +
+      (v.no_submit || !v.due ? '' : '<div class="muted" style="font-size:13.5px">ส่งภายใน ' + esc(fmtStamp(v.due + ':00')) + (v.reopened ? ' · ผู้สอนเปิดให้ส่งแล้ว' : '') + '</div>') +
       (v.members.length ? '<div class="muted" style="font-size:13.5px">กลุ่ม ' + v.group_no + ': ' + esc(v.members.map(function (m) { return m.name || m.student_id; }).join(', ')) + '</div>' : '') +
       (v.link ? '<div style="margin-top:6px;font-size:14px">ส่งแล้ว ' + esc(fmtStamp(v.submitted_at)) + (v.kind === 'กลุ่ม' ? ' โดย ' + esc(v.submitted_by) : '') + '</div>' : '') +
       asgPoint(v) +
@@ -803,38 +814,107 @@ function openAsgList(sid) {
 function renderAsgList() {
   var s = curSec(), cards = AS.list.assignments.map(function (a) {
     return '<div class="card"><div class="row"><b>' + esc(a.title) + '</b><span class="chip ' + (a.closed ? 'gray' : 'ok') + '">' + (a.closed ? 'ปิดรับ' : 'เปิดรับ') + '</span></div>' +
-      '<div class="chips"><span class="chip">' + esc(a.kind) + '</span><span class="chip">เต็ม ' + a.max_score + '</span><span class="chip ' + (a.submitted < a.total ? 'warn' : 'ok') + '">ส่งแล้ว ' + a.submitted + '/' + a.total + '</span><span class="chip">ให้คะแนน ' + a.graded + '/' + a.students + '</span>' + (a.released ? '<span class="chip ok">ปล่อยคะแนนแล้ว</span>' : '') + (a.ungrouped ? '<span class="chip warn">ยังไม่จัดกลุ่ม ' + a.ungrouped + ' คน</span>' : '') + '</div>' +
-      '<div class="muted" style="font-size:13.5px">กำหนดส่ง ' + esc(fmtStamp(a.due + ':00')) + '</div>' +
-      '<div class="two"><button class="btn" data-g="' + esc(a.assignment_id) + '">ตรวจ/ให้คะแนน</button>' + (a.kind === 'กลุ่ม' ? '<button class="btn ghost" data-gr="' + esc(a.assignment_id) + '">จัดกลุ่ม</button>' : '') + '<button class="btn ghost" data-ed="' + esc(a.assignment_id) + '">แก้ไข</button></div></div>';
+      '<div class="chips"><span class="chip cat">' + esc(a.category || 'คะแนนเก็บ') + '</span>' + (a.no_submit ? '<span class="chip">ไม่ต้องส่งไฟล์</span>' : '<span class="chip">' + esc(a.kind) + '</span>') + '<span class="chip">เต็ม ' + a.max_score + '</span>' + (a.no_submit ? '' : '<span class="chip ' + (a.submitted < a.total ? 'warn' : 'ok') + '">ส่งแล้ว ' + a.submitted + '/' + a.total + '</span>') + '<span class="chip">ให้คะแนน ' + a.graded + '/' + a.students + '</span>' + (a.released ? '<span class="chip ok">ปล่อยคะแนนแล้ว</span>' : '') + (a.ungrouped ? '<span class="chip warn">ยังไม่จัดกลุ่ม ' + a.ungrouped + ' คน</span>' : '') + '</div>' +
+      (a.no_submit || !a.due ? '' : '<div class="muted" style="font-size:13.5px">กำหนดส่ง ' + esc(fmtStamp(a.due + ':00')) + '</div>') +
+      '<div class="two"><button class="btn" data-g="' + esc(a.assignment_id) + '">' + (a.no_submit ? 'กรอกคะแนน' : 'ตรวจ/ให้คะแนน') + '</button>' + (a.kind === 'กลุ่ม' ? '<button class="btn ghost" data-gr="' + esc(a.assignment_id) + '">จัดกลุ่ม</button>' : '') + '<button class="btn ghost" data-ed="' + esc(a.assignment_id) + '">แก้ไข</button></div></div>';
   }).join('');
-  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>งาน · ' + esc(s ? s.course_code : '') + '</h2><button class="btn small" id="nw">+ สร้างงาน</button></div>' + (cards || '<div class="empty">ยังไม่มีงาน กด “+ สร้างงาน”</div>'));
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>งาน · ' + esc(s ? s.course_code : '') + '</h2><button class="btn small" id="nw">+ สร้างงาน</button></div>' + (AS.list.assignments.length ? '<button class="btn ghost full" id="sm" style="margin-bottom:10px">สรุปคะแนน / คัดลอกไปกรอกระบบมหาวิทยาลัย</button>' : '') + (cards || '<div class="empty">ยังไม่มีงาน กด “+ สร้างงาน”</div>'));
   $('#bk').onclick = renderHome; $('#nw').onclick = function () { openAsgForm(null); };
+  if ($('#sm')) $('#sm').onclick = function () { openSummary(S.secId); };
   $$('[data-ed]').forEach(function (b) { b.onclick = function () { openAsgForm(b.getAttribute('data-ed')); }; });
   $$('[data-gr]').forEach(function (b) { b.onclick = function () { openGroups(b.getAttribute('data-gr')); }; });
   $$('[data-g]').forEach(function (b) { b.onclick = function () { openGrade(b.getAttribute('data-g')); }; });
 }
 function openAsgForm(aid) {
   var a = aid ? AS.list.assignments.filter(function (x) { return x.assignment_id === aid; })[0] : null;
-  AS.form = a ? { id: aid, title: a.title, description: '', kind: a.kind, max: a.max_score, due: a.due, locked: a.submitted > 0 } : { id: '', title: '', description: '', kind: 'เดี่ยว', max: 10, due: dtLocal(Date.now() + 7 * 864e5).slice(0, 11) + '23:59', locked: false };
+  AS.form = a ? { id: aid, title: a.title, description: a.description || '', kind: a.kind, max: a.max_score, due: a.due, locked: a.submitted > 0, category: a.category, no_submit: !!a.no_submit } : { id: '', title: '', description: '', kind: 'เดี่ยว', max: 10, due: dtLocal(Date.now() + 7 * 864e5).slice(0, 11) + '23:59', locked: false, category: '', no_submit: false };
   renderAsgForm();
 }
 function renderAsgForm() {
   var f = AS.form;
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + (f.id ? 'แก้ไขงาน' : 'สร้างงาน') + '</h2></div>' +
-    '<div class="field"><label>ชื่องาน</label><input id="ti" class="in" maxlength="120" value="' + esc(f.title) + '"></div>' +
+    '<div class="field"><label>ชื่อรายการ</label><input id="ti" class="in" maxlength="120" value="' + esc(f.title) + '"></div>' +
+    '<div class="field"><label>หมวดคะแนน</label><select id="ct" class="in">' + (AS.list.categories || ['คะแนนเก็บ']).map(function (c) { return '<option' + ((f.category || (AS.list.categories || [])[0]) === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div>' +
+    '<label class="ck"><input type="checkbox" id="ns"' + (f.no_submit ? ' checked' : '') + (f.locked ? ' disabled' : '') + '> ไม่ต้องส่งไฟล์ (สอบ / จิตพิสัย — ผู้สอนกรอกคะแนนเอง)</label>' +
     '<div class="field"><label>รายละเอียด (ไม่บังคับ)</label><textarea id="ds" class="in" rows="3" maxlength="500">' + esc(f.description) + '</textarea></div>' +
-    '<div class="field"><label>ประเภท</label><select id="kd" class="in"' + (f.locked ? ' disabled' : '') + '><option' + (f.kind === 'เดี่ยว' ? ' selected' : '') + '>เดี่ยว</option><option' + (f.kind === 'กลุ่ม' ? ' selected' : '') + '>กลุ่ม</option></select>' + (f.locked ? '<div class="hint">มีคนส่งแล้ว เปลี่ยนประเภทไม่ได้</div>' : '') + '</div>' +
-    '<div class="two"><div class="field"><label>คะแนนเต็ม</label><input id="mx" class="in" type="number" min="1" value="' + esc(f.max) + '"></div><div class="field"><label>กำหนดส่ง</label><input id="du" class="in" type="datetime-local" value="' + esc(f.due) + '"></div></div>' +
+    '<div id="kw" class="' + (f.no_submit ? 'hide' : '') + '"><div class="field"><label>ประเภท</label><select id="kd" class="in"' + (f.locked ? ' disabled' : '') + '><option' + (f.kind === 'เดี่ยว' ? ' selected' : '') + '>เดี่ยว</option><option' + (f.kind === 'กลุ่ม' ? ' selected' : '') + '>กลุ่ม</option></select>' + (f.locked ? '<div class="hint">มีคนส่งแล้ว เปลี่ยนประเภทไม่ได้</div>' : '') + '</div></div>' +
+    '<div class="two"><div class="field"><label>คะแนนเต็ม</label><input id="mx" class="in" type="number" min="1" value="' + esc(f.max) + '"></div><div class="field" id="dw"><label>' + (f.no_submit ? 'กำหนดส่ง (ไม่บังคับ)' : 'กำหนดส่ง') + '</label><input id="du" class="in" type="datetime-local" value="' + esc(f.due) + '"></div></div>' +
     '<div class="hint">นักศึกษาส่งได้ทันทีจนถึงกำหนด หลังจากนั้นระบบปิดรับ คุณเปิดให้ส่งย้อนหลังรายคน/รายกลุ่มได้ (จะมีป้าย “ส่งช้า”)</div>',
     '<div class="two" style="margin:0">' + (f.id ? '<button class="btn ghost danger" id="dl">ลบงาน</button>' : '') + '<button class="btn" id="go">บันทึก</button></div>');
   $('#bk').onclick = renderAsgList;
+  $('#ns').onchange = function () { $('#kw').classList.toggle('hide', this.checked); if (this.checked) $('#kd').value = 'เดี่ยว'; };
   if ($('#dl')) $('#dl').onclick = function () { confirmBox('ลบงานนี้? (นักศึกษาจะไม่เห็นงานอีก)', 'ลบ').then(function (y) { if (y) call('api_asgDelete', f.id).then(function () { toast('ลบแล้ว'); openAsgList(S.secId); }).catch(function (e) { toast(msg(e), true); }); }); };
   $('#go').onclick = function () {
     var b = this; b.disabled = true;
-    f.title = $('#ti').value; f.description = $('#ds').value; f.max = $('#mx').value; f.due = $('#du').value; if (!f.locked) f.kind = $('#kd').value;
-    call('api_asgSave', S.secId, { assignment_id: f.id, title: f.title, description: f.description, kind: f.kind, max_score: f.max, due: f.due })
+    f.title = $('#ti').value; f.description = $('#ds').value; f.max = $('#mx').value; f.due = $('#du').value; if (!f.locked) { f.kind = $('#kd').value; f.no_submit = $('#ns').checked; } f.category = $('#ct').value;
+    call('api_asgSave', S.secId, { assignment_id: f.id, title: f.title, description: f.description, kind: f.kind, max_score: f.max, due: f.due, category: f.category, no_submit: f.no_submit })
       .then(function () { toast('บันทึกแล้ว'); openAsgList(S.secId); }).catch(function (e) { b.disabled = false; toast(msg(e), true); });
   };
+}
+function copyText(txt) {
+  return (navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(txt) : Promise.reject()).catch(function () {
+    var ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); if (!ok) throw new Error('copy');
+  });
+}
+function openPaste(aid) { AS.paste = { aid: aid, text: '', res: null, busy: false }; renderPaste(); }
+function renderPaste() {
+  var P = AS.paste, d = AS.grade.d, r = P.res;
+  var out = '';
+  if (r) {
+    out = '<div class="card"><b>ผลการตรวจ</b><div class="chips"><span class="chip ' + (r.errors.length ? 'err' : 'ok') + '">ถูกต้อง ' + r.ok + ' รายการ</span>' + (r.errors.length ? '<span class="chip err">ผิด ' + r.errors.length + ' บรรทัด</span>' : '') + '<span class="chip">นักศึกษาในห้อง ' + r.total_students + '</span></div>' +
+      (r.errors.length ? '<div class="notice" style="background:#FDECEC;border-color:#F1BFBF;color:#8A1F1F;margin-top:8px">' + r.errors.slice(0, 10).map(function (e) { return 'บรรทัด ' + e.line + ': ' + esc(e.msg); }).join('<br>') + (r.errors.length > 10 ? '<br>…และอีก ' + (r.errors.length - 10) + ' บรรทัด' : '') + '<br><b>แก้ให้ถูกแล้วตรวจใหม่ ระบบจะไม่บันทึกจนกว่าจะไม่มีบรรทัดผิด</b></div>' : '') +
+      (!r.errors.length && r.ok < r.total_students ? '<div class="hint" style="margin-top:6px">มีนักศึกษา ' + (r.total_students - r.ok) + ' คนที่ไม่อยู่ในรายการที่วาง (คะแนนเดิมของคนเหล่านี้ไม่เปลี่ยน)</div>' : '') + '</div>';
+  }
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>วางคะแนน · ' + esc(d.title) + '</h2></div>' +
+    '<div class="hint" style="margin-bottom:8px">คัดลอกจาก Excel 2 คอลัมน์ (รหัสนักศึกษา, คะแนน) แล้ววางที่นี่ · คะแนนเต็ม ' + d.max_score + ' · คนที่มีคะแนนอยู่แล้วจะถูกแทนที่</div>' +
+    '<textarea id="tx" class="in" rows="9" placeholder="64000001&#9;25&#10;64000002&#9;18.5">' + esc(P.text) + '</textarea>' + out,
+    '<div class="two" style="margin:0"><button class="btn ghost" id="ck">ตรวจก่อน</button><button class="btn" id="sv"' + (r && !r.errors.length && r.ok ? '' : ' disabled') + '>บันทึก ' + (r && !r.errors.length ? r.ok + ' รายการ' : '') + '</button></div>');
+  $('#bk').onclick = function () { openGrade(P.aid); };
+  $('#tx').oninput = function () { P.text = this.value; if (P.res) { P.res = null; var s = $('#sv'); s.disabled = true; s.textContent = 'บันทึก'; } };
+  function go(apply) {
+    if (P.busy) return; P.text = $('#tx').value; P.busy = true;
+    call('api_scoresPaste', P.aid, P.text, apply).then(function (x) {
+      P.busy = false;
+      if (apply && x.applied) { toast('บันทึกคะแนนแล้ว ' + x.ok + ' รายการ'); openGrade(P.aid); return; }
+      P.res = x; renderPaste();
+    }).catch(function (e) { P.busy = false; toast(msg(e), true); });
+  }
+  $('#ck').onclick = function () { go(false); };
+  $('#sv').onclick = function () { go(true); };
+}
+function openSummary(sid) {
+  $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
+  call('api_scoreSummary', sid).then(function (d) { AS.sum = { d: d, pick: 'total' }; renderSummary(); }).catch(function (e) { toast(msg(e), true); openAsgList(sid); });
+}
+function sumValue(st, pick) {
+  if (pick === 'total') return st.total;
+  if (pick.indexOf('c:') === 0) { var v = st.by_cat[pick.slice(2)]; return v === undefined ? null : v; }
+  var x = st.scores[pick.slice(2)]; return x === undefined ? null : x;
+}
+function renderSummary() {
+  var M = AS.sum, d = M.d, pk = M.pick;
+  var opts = '<option value="total"' + (pk === 'total' ? ' selected' : '') + '>คะแนนรวมทุกหมวด</option>' +
+    '<optgroup label="รายหมวด">' + d.categories.map(function (c) { return '<option value="c:' + esc(c) + '"' + (pk === 'c:' + c ? ' selected' : '') + '>' + esc(c) + ' (เต็ม ' + d.cat_max[c] + ')</option>'; }).join('') + '</optgroup>' +
+    '<optgroup label="รายรายการ">' + d.assignments.map(function (a) { return '<option value="a:' + esc(a.assignment_id) + '"' + (pk === 'a:' + a.assignment_id ? ' selected' : '') + '>' + esc(a.title) + ' (เต็ม ' + a.max_score + ')</option>'; }).join('') + '</optgroup>';
+  var miss = d.students.filter(function (s) { return sumValue(s, pk) === null; }).length;
+  var head = '<tr><th>รหัส</th><th>ชื่อ</th>' + d.categories.map(function (c) { return '<th class="n">' + esc(c) + '<br>/' + d.cat_max[c] + '</th>'; }).join('') + '<th class="n">รวม<br>/' + d.total_max + '</th></tr>';
+  var body = d.students.map(function (s) {
+    return '<tr><td>' + esc(s.student_id) + '</td><td>' + esc(s.name) + '</td>' + d.categories.map(function (c) { var v = s.by_cat[c]; return v === undefined ? '<td class="n miss">–</td>' : '<td class="n">' + v + '</td>'; }).join('') + (s.total === null ? '<td class="n miss">–</td>' : '<td class="n"><b>' + s.total + '</b></td>') + '</tr>';
+  }).join('');
+  shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>สรุปคะแนน · ' + esc(d.course_code) + ' กลุ่ม ' + esc(d.section_no) + '</h2></div>' +
+    '<div class="card"><div class="field" style="margin:0"><label>คัดลอกคะแนนของ</label><select id="pk" class="in">' + opts + '</select></div>' +
+    (miss ? '<div class="notice" style="margin-top:8px">⚠ ' + miss + ' คนยังไม่มีคะแนนในข้อนี้ (จะคัดลอกเป็นช่องว่าง ไม่ใส่ 0)</div>' : '<div class="chips"><span class="chip ok">ครบทุกคน</span></div>') +
+    '<div class="two" style="margin-top:8px"><button class="btn" id="c2">คัดลอก รหัส + คะแนน</button></div><div class="two"><button class="btn small ghost" id="c1">เฉพาะรหัส</button><button class="btn small ghost" id="c3">เฉพาะคะแนน</button></div>' +
+    '<div class="hint">วางลง Excel หรือช่องของมหาวิทยาลัยได้ทันที · เรียงตามรหัสนักศึกษา</div></div>' +
+    '<div class="tbl"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>');
+  $('#bk').onclick = function () { openAsgList(S.secId); };
+  $('#pk').onchange = function () { M.pick = this.value; renderSummary(); };
+  function cp(kind) {
+    var rows = d.students.map(function (s) { var v = sumValue(s, M.pick), sc = v === null ? '' : String(v); return kind === 1 ? s.student_id : kind === 3 ? sc : s.student_id + '\t' + sc; });
+    copyText(rows.join('\n')).then(function () { toast('คัดลอกแล้ว ' + rows.length + ' แถว'); }).catch(function () { toast('คัดลอกไม่สำเร็จ ลองกดค้างที่ตารางแล้วเลือกคัดลอก', true); });
+  }
+  $('#c1').onclick = function () { cp(1); }; $('#c2').onclick = function () { cp(2); }; $('#c3').onclick = function () { cp(3); };
 }
 function openGroups(aid) {
   call('api_groupsGet', aid).then(function (g) {
@@ -892,24 +972,26 @@ function openGrade(aid) {
 function renderGrade() {
   var d = AS.grade.d;
   var cs = { ok: 0, late: 0, no: 0 }; d.subjects.forEach(function (u) { if (u.link) { if (u.late) cs.late++; else cs.ok++; } else cs.no++; });
-  var sumChips = '<div class="chips" style="margin:0 0 10px"><span class="chip ok">ส่งแล้ว ' + cs.ok + '</span><span class="chip warn">ส่งช้า ' + cs.late + '</span><span class="chip err">ยังไม่ส่ง ' + cs.no + '</span>' + (d.kind === 'กลุ่ม' && d.ungrouped.length ? '<span class="chip">ยังไม่จัดกลุ่ม ' + d.ungrouped.length + ' คน</span>' : '') + '</div>';
+  var pasteBtn = '<button class="btn ghost full" id="ps" style="margin-bottom:10px">วางคะแนนจาก Excel (รหัส + คะแนน)</button>';
+  var sumChips = d.no_submit ? '<div class="chips" style="margin:0 0 10px"><span class="chip cat">' + esc(d.category) + '</span><span class="chip ok">มีคะแนน ' + d.subjects.filter(function (u) { return u.score !== null; }).length + '/' + d.subjects.length + '</span></div>' + pasteBtn : pasteBtn + '<div class="chips" style="margin:0 0 10px"><span class="chip ok">ส่งแล้ว ' + cs.ok + '</span><span class="chip warn">ส่งช้า ' + cs.late + '</span><span class="chip err">ยังไม่ส่ง ' + cs.no + '</span>' + (d.kind === 'กลุ่ม' && d.ungrouped.length ? '<span class="chip">ยังไม่จัดกลุ่ม ' + d.ungrouped.length + ' คน</span>' : '') + '</div>';
   var cards = d.subjects.map(function (u, i) {
     var sc = u.score === 'ต่างกัน' ? '' : (u.score === null ? '' : u.score);
     var mem = d.kind === 'กลุ่ม' ? '<div class="hint" style="margin:6px 0 2px">คะแนนรายบุคคล (เว้นว่าง = ใช้คะแนนกลุ่ม)</div>' + u.members.map(function (m) {
       return '<div class="row" style="margin:3px 0"><span style="font-size:14px">' + esc(m.name || m.student_id) + '</span><input class="in ms" data-i="' + i + '" data-m="' + esc(m.student_id) + '" type="number" step="0.5" style="width:80px" value="' + (m.score === null ? '' : m.score) + '"></div>';
     }).join('') : '';
-    return '<div class="card"><div class="row"><b>' + esc(u.label) + '</b><span class="chip ' + (u.link ? (u.late ? 'warn' : 'ok') : 'gray') + '">' + (u.link ? (u.late ? 'ส่งช้า' : 'ส่งแล้ว') : 'ยังไม่ส่ง') + '</span></div>' +
+    return '<div class="card"><div class="row"><b>' + esc(u.label) + '</b><span class="chip ' + (d.no_submit ? (u.score !== null ? 'ok' : 'gray') : u.link ? (u.late ? 'warn' : 'ok') : 'gray') + '">' + (d.no_submit ? (u.score !== null ? 'มีคะแนน' : 'ยังไม่มีคะแนน') : u.link ? (u.late ? 'ส่งช้า' : 'ส่งแล้ว') : 'ยังไม่ส่ง') + '</span></div>' +
       (d.kind === 'กลุ่ม' ? '<div class="muted" style="font-size:13.5px">' + esc(u.members.map(function (m) { return m.name || m.student_id; }).join(', ')) + '</div>' : '') +
       (u.link ? '<div style="margin-top:6px"><a href="' + esc(u.link) + '" target="_blank" rel="noopener noreferrer" class="btn small ghost" style="text-decoration:none;display:inline-block">เปิดงาน</a> <span class="muted" style="font-size:13px">' + esc(fmtStamp(u.submitted_at)) + (d.kind === 'กลุ่ม' ? ' โดย ' + esc(u.submitted_by) : '') + '</span></div>' + (u.note ? '<div class="muted" style="font-size:13.5px">หมายเหตุ: ' + esc(u.note) + '</div>' : '') : '') +
       '<div class="two"><input class="in sc" data-i="' + i + '" type="number" step="0.5" min="0" max="' + d.max_score + '" placeholder="คะแนน /' + d.max_score + '" value="' + esc(sc) + '"><input class="in cm" data-i="' + i + '" maxlength="200" placeholder="ข้อเสนอแนะสั้นๆ" value="' + esc(u.comment) + '"></div>' + mem +
       '<div class="two"><button class="btn small" data-sv="' + i + '">บันทึกคะแนน</button>' + (!d.closed || u.reopened || u.open ? '' : '') +
-      (d.closed || u.reopened ? '<button class="btn small ghost" data-ro="' + i + '">' + (u.reopened ? 'ปิดการส่งย้อนหลัง' : 'เปิดให้ส่งย้อนหลัง') + '</button>' : '') + '</div></div>';
+      (!d.no_submit && (d.closed || u.reopened) ? '<button class="btn small ghost" data-ro="' + i + '">' + (u.reopened ? 'ปิดการส่งย้อนหลัง' : 'เปิดให้ส่งย้อนหลัง') + '</button>' : '') + '</div></div>';
   }).join('');
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>' + esc(d.title) + '</h2></div>' +
     '<div class="card"><div class="row"><span>คะแนนเต็ม ' + d.max_score + ' · ' + (d.released ? 'ปล่อยคะแนนให้นักศึกษาแล้ว' : 'นักศึกษายังไม่เห็นคะแนน') + '</span><button class="btn small ' + (d.released ? 'ghost' : '') + '" id="rl">' + (d.released ? 'ซ่อนคะแนน' : 'ปล่อยคะแนน') + '</button></div></div>' +
     sumChips +
     (d.ungrouped.length ? '<div class="notice">นักศึกษา ' + d.ungrouped.length + ' คนยังไม่ได้จัดกลุ่ม</div>' : '') + (cards || '<div class="empty">ยังไม่มีผู้ส่งงาน</div>'));
   $('#bk').onclick = function () { openAsgList(S.secId); };
+  $('#ps').onclick = function () { openPaste(AS.grade.aid); };
   $('#rl').onclick = function () { var on = !d.released; call('api_releaseScores', AS.grade.aid, on).then(function () { toast(on ? 'ปล่อยคะแนนแล้ว' : 'ซ่อนคะแนนแล้ว'); openGrade(AS.grade.aid); }).catch(function (e) { toast(msg(e), true); }); };
   $$('[data-sv]').forEach(function (b) {
     b.onclick = function () {
