@@ -745,8 +745,8 @@ function renderAdd() {
     '<div class="two"><div class="field"><label>เริ่ม</label><input id="st" class="in" type="time" value="' + esc(f.start) + '"></div><div class="field"><label>จบ</label><input id="en" class="in" type="time" value="' + esc(f.end) + '"></div></div>' +
     '<div class="field"><label>ห้อง</label><input id="rm" class="in" value="' + esc(f.room) + '"></div>' +
     '<div class="hint">ระบบสร้างสัปดาห์เรียนตลอดภาคเรียน ' + esc(c.term.name) + ' ให้อัตโนมัติ โดยข้ามวันหยุด/สอบกลางภาคตามปฏิทิน ปรับรายสัปดาห์ได้ภายหลัง</div>' :
-    '<div class="field"><label>รายชื่อนักศึกษา (วางจาก Excel ได้ บรรทัดละ 1 คน)</label><textarea id="ro" class="in" rows="9" placeholder="64010001 ชื่อ นามสกุล">' + esc(f.roster) + '</textarea></div>' +
-    '<div id="ck">' + (f.chk ? '<div class="notice" style="background:#E3F4EC;border-color:#BFE3D0;color:#14573A">พบรหัสถูกต้อง ' + f.chk.ok + ' คน' + (f.chk.dup ? ' · ซ้ำ ' + f.chk.dup : '') + (f.chk.bad.length ? ' · ใช้ไม่ได้ ' + f.chk.bad.length + ' บรรทัด (' + esc(f.chk.bad.slice(0, 3).map(function (b) { return b.line; }).join(', ')) + ')' : '') + '</div>' : '') + '</div>' +
+    pdfBtnHtml() + '<div class="field"><label>รายชื่อนักศึกษา (วางจาก Excel ได้ บรรทัดละ 1 คน)</label><textarea id="ro" class="in" rows="9" placeholder="64010001 ชื่อ นามสกุล">' + esc(f.roster) + '</textarea></div>' +
+    '<div id="ck">' + chkHtml(f.chk) + '</div>' +
     '<div class="hint">ใส่รายชื่อภายหลังได้ นักศึกษาลงทะเบียน LINE ด้วยรหัสนักศึกษาแล้วจะเห็นวิชานี้เมื่อมีชื่อในรายชื่อ</div>';
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>เพิ่มรายวิชาของฉัน · ' + f.step + '/2</h2></div>' + body,
     f.step === 1 ? '<button class="btn full" id="nx">ถัดไป: รายชื่อนักศึกษา</button>' : '<div class="two" style="margin:0"><button class="btn ghost" id="ckb">ตรวจรายชื่อ</button><button class="btn" id="go">สร้างรายวิชา</button></div>');
@@ -760,7 +760,8 @@ function renderAdd() {
       f.step = 2; renderAdd();
     };
   } else {
-    $('#ckb').onclick = function () { f.roster = $('#ro').value; call('api_checkRoster', f.roster).then(function (r) { f.chk = r; renderAdd(); }).catch(function (e) { toast(msg(e), true); }); };
+    var chkNow = function () { f.roster = $('#ro').value; call('api_checkRoster', f.roster, { course_code: f.course_code, section_no: f.section_no }).then(function (r) { f.chk = r; renderAdd(); }).catch(function (e) { toast(msg(e), true); }); };
+    $('#ckb').onclick = chkNow; bindPdf(chkNow);
     $('#go').onclick = function () {
       f.roster = $('#ro').value; var b = this; b.disabled = true; b.textContent = 'กำลังสร้าง…';
       call('api_addSection', { course_code: f.course_code, section_no: f.section_no, day: f.day, start: f.start, end: f.end, room: f.room, roster: f.roster }).then(function (r) {
@@ -915,6 +916,53 @@ function renderSummary() {
     copyText(rows.join('\n')).then(function () { toast('คัดลอกแล้ว ' + rows.length + ' แถว'); }).catch(function () { toast('คัดลอกไม่สำเร็จ ลองกดค้างที่ตารางแล้วเลือกคัดลอก', true); });
   }
   $('#c1').onclick = function () { cp(1); }; $('#c2').onclick = function () { cp(2); }; $('#c3').onclick = function () { cp(3); };
+}
+var PDFJS_VER = '3.11.174', PDFJS_BASE = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/';
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  return new Promise(function (res, rej) {
+    var s = document.createElement('script'); s.src = PDFJS_BASE + 'pdf.min.js';
+    s.onload = function () { if (window.pdfjsLib) { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_BASE + 'pdf.worker.min.js'; res(window.pdfjsLib); } else rej(new Error('pdfjs')); };
+    s.onerror = function () { rej(new Error('pdfjs-load')); }; document.head.appendChild(s);
+  });
+}
+/** อ่านข้อความจาก PDF (ไม่ใช่ภาพสแกน) เป็นบรรทัดๆ ตามตำแหน่งแนวตั้ง */
+function pdfToText(file) {
+  return loadPdfJs().then(function (lib) { return file.arrayBuffer().then(function (buf) { return lib.getDocument({ data: new Uint8Array(buf) }).promise; }); }).then(function (doc) {
+    var out = [], p = Promise.resolve();
+    for (var n = 1; n <= doc.numPages; n++) (function (n) {
+      p = p.then(function () { return doc.getPage(n); }).then(function (pg) { return pg.getTextContent(); }).then(function (tc) {
+        var items = tc.items.filter(function (i) { return String(i.str).trim(); }).map(function (i) { return { s: i.str, x: i.transform[4], y: i.transform[5] }; });
+        items.sort(function (a, b) { return b.y - a.y || a.x - b.x; });
+        var lines = [];
+        items.forEach(function (i) { var l = lines[lines.length - 1]; if (l && Math.abs(l.y - i.y) < 3) l.t.push(i); else lines.push({ y: i.y, t: [i] }); });
+        lines.forEach(function (l) { l.t.sort(function (a, b) { return a.x - b.x; }); out.push(l.t.map(function (i) { return i.s; }).join(' ')); });
+      });
+    })(n);
+    return p.then(function () { return out.join('\n'); });
+  });
+}
+function pdfBtnHtml() {
+  return '<label class="btn small ghost" style="display:inline-block;margin-bottom:6px">📄 เลือกไฟล์ PDF รายชื่อจากทะเบียน<input type="file" id="pdf" accept="application/pdf,.pdf" class="hide"></label><div id="pdfst" class="hint"></div>';
+}
+function bindPdf(after) {
+  var inp = $('#pdf'); if (!inp) return;
+  inp.onchange = function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    var st = $('#pdfst'); st.textContent = 'กำลังอ่านไฟล์…';
+    pdfToText(f).then(function (txt) {
+      if (!/\d{8}/.test(txt)) { st.textContent = 'อ่านไม่พบรหัสนักศึกษา ไฟล์อาจเป็นภาพสแกน กรุณาคัดลอกข้อความมาวางแทน'; return; }
+      $('#ro').value = txt; st.textContent = 'อ่านไฟล์แล้ว ตรวจรายชื่อด้านล่างก่อนบันทึก'; if (after) after();
+    }).catch(function () { st.textContent = 'อ่านไฟล์ PDF ไม่สำเร็จ (อาจโหลดตัวอ่าน PDF ไม่ได้) กรุณาคัดลอกข้อความจากไฟล์มาวางในช่องแทน'; });
+    inp.value = '';
+  };
+}
+function chkHtml(c) {
+  if (!c) return '';
+  var h = '<div class="notice" style="background:#E3F4EC;border-color:#BFE3D0;color:#14573A">พบรหัสถูกต้อง ' + c.ok + ' คน' + (c.dup ? ' · ซ้ำ ' + c.dup : '') + (c.bad.length ? ' · ใช้ไม่ได้ ' + c.bad.length + ' บรรทัด (' + esc(c.bad.slice(0, 3).map(function (b) { return b.line; }).join(', ')) + ')' : '') + (c.ignored ? ' · ข้ามบรรทัดที่ไม่ใช่รายชื่อ ' + c.ignored : '') +
+    (c.sample && c.sample.length ? '<br><span style="font-size:13px">ตัวอย่าง: ' + esc(c.sample.join(' · ')) + '</span>' : '') + (c.header ? '<br><span style="font-size:13px">จากไฟล์: ' + esc([c.header.course_code, c.header.section_no ? 'กลุ่ม ' + c.header.section_no : '', c.header.term_id ? 'ภาค ' + c.header.term_id.replace('-', '/') : ''].filter(Boolean).join(' · ')) + '</span>' : '') + '</div>';
+  if (c.mismatch && c.mismatch.length) h += '<div class="notice" style="background:#FDECEC;border-color:#F1BFBF;color:#8A1F1F;margin-top:6px"><b>ไฟล์นี้ไม่ตรงกับรายวิชาที่เลือก:</b><br>' + c.mismatch.map(esc).join('<br>') + '<br>ระบบจะไม่นำเข้าจนกว่าจะแก้</div>';
+  return h;
 }
 function openGroups(aid) {
   call('api_groupsGet', aid).then(function (g) {
@@ -1171,9 +1219,10 @@ function renderAdmRoster() {
     return '<div class="st"><div class="nm"><b>' + esc(s.name || s.student_id) + '</b><span>' + esc(s.student_id) + (s.linked ? ' · ลงทะเบียน LINE แล้ว' : '') + '</span></div><button class="btn small ghost" data-mv="' + esc(s.student_id) + '">ย้าย</button> <button class="btn small ghost" data-rm="' + esc(s.student_id) + '">ถอน</button></div>';
   }).join('');
   shell(admBar('รายชื่อ · ' + d.course_code + ' กลุ่ม ' + d.section_no) + '<div class="sub">' + d.students.length + ' คน · ลงทะเบียน LINE แล้ว ' + d.linked + '</div>' +
-    '<div class="card"><b style="color:var(--navy)">วางรายชื่อเพิ่ม (บรรทัดละ 1 คน)</b><textarea id="ro" class="in" rows="4" placeholder="64010001 ชื่อ นามสกุล"></textarea><button class="btn full" id="ad" style="margin-top:8px">เพิ่มเข้า section</button></div>' + rows +
+    '<div class="card"><b style="color:var(--navy)">วางรายชื่อเพิ่ม (บรรทัดละ 1 คน)</b><div style="margin-top:6px">' + pdfBtnHtml() + '</div><textarea id="ro" class="in" rows="4" placeholder="64010001 ชื่อ นามสกุล"></textarea><button class="btn full" id="ad" style="margin-top:8px">เพิ่มเข้า section</button></div>' + rows +
     '<div class="hint" style="margin-top:8px">ถอน/ย้าย: ประวัติเช็กชื่อและใบลาเดิมยังอยู่ แต่นักศึกษาไม่เห็นวิชานี้อีก</div>');
   $('#bk').onclick = function () { AM.mode === 'roster' ? openAdmSecs() : openAdmSecs(); };
+  bindPdf();
   $('#ad').onclick = function () { var b = this; b.disabled = true; call('api_admRosterAdd', d.section_id, $('#ro').value).then(function (r) { toast('เพิ่ม ' + r.added + ' คน' + (r.bad.length ? ' · ใช้ไม่ได้ ' + r.bad.length + ' บรรทัด' : '')); openAdmRoster(d.section_id); }).catch(function (e) { b.disabled = false; toast(msg(e), true); }); };
   $$('[data-rm]').forEach(function (b) { b.onclick = function () { confirmBox('ถอนนักศึกษา ' + b.getAttribute('data-rm') + ' ออกจาก section นี้?', 'ถอน').then(function (y) { if (y) call('api_admRosterRemove', d.section_id, b.getAttribute('data-rm')).then(function () { toast('ถอนแล้ว'); openAdmRoster(d.section_id); }).catch(function (e) { toast(msg(e), true); }); }); }; });
   $$('[data-mv]').forEach(function (b) { b.onclick = function () { moveBox(b.getAttribute('data-mv'), others); }; });
