@@ -1075,7 +1075,7 @@ function renderAdmTeacherEdit() {
   var t = AM.edit;
   shell(admBar(t.isNew ? 'เพิ่มอาจารย์' : 'แก้ไขอาจารย์') +
     '<div class="field"><label>ชื่อ-สกุล</label><input id="n" class="in" maxlength="80" value="' + esc(t.name || '') + '"></div>' +
-    '<div class="field"><label>อีเมล (ใช้รับรหัส OTP)</label><input id="e" class="in" inputmode="email" value="' + esc(t.email || '') + '"></div>' +
+    '<div class="field"><label>อีเมล (ใช้รับรหัส OTP) · ใส่ได้หลายอีเมล คั่นด้วยคอมมา</label><input id="e" class="in" inputmode="email" placeholder="a@g.cmru.ac.th, b@gmail.com" value="' + esc(t.email || '') + '"></div>' +
     '<div class="field"><label>ประเภท</label><select id="ty" class="in"><option' + (t.type === 'ประจำ' ? ' selected' : '') + '>ประจำ</option><option' + (t.type === 'พิเศษ' ? ' selected' : '') + '>พิเศษ</option></select></div>' +
     '<div class="field"><label>วันหมดอายุ (อาจารย์พิเศษ)</label><input id="v" class="in" type="date" value="' + esc(t.valid_until || '') + '"><div class="hint">หลังวันนี้เข้าระบบไม่ได้ เว้นว่าง = ไม่หมดอายุ</div></div>' +
     '<div class="card"><label class="row"><span>ใช้งาน (ปิด = ระงับ)</span><input id="ac" type="checkbox"' + (t.status !== 'inactive' ? ' checked' : '') + '></label><label class="row" style="margin-top:10px"><span>เห็นเมนูระบบจัดการรายวิชา (Classroom)</span><input id="cl" type="checkbox"' + (t.classroom !== false ? ' checked' : '') + '></label><label class="row" style="margin-top:10px"><span>ผู้ดูแลระบบ (Admin)</span><input id="ad" type="checkbox"' + (t.admin ? ' checked' : '') + '></label></div>' +
