@@ -858,6 +858,32 @@ function copyText(txt) {
     var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} document.body.removeChild(ta); if (!ok) throw new Error('copy');
   });
 }
+/** อ่านไฟล์ CSV ที่ดาวน์โหลดจาก Peer: หาคอลัมน์ "รหัส" และ "คะแนน(เต็ม N)" แล้วคืนข้อความ รหัส<TAB>คะแนน บรรทัดละคน */
+function parseScoreCsv(txt) {
+  txt = String(txt || '').replace(/^\ufeff/, '');
+  var rows = [], row = [], cur = '', q = false, i, c;
+  for (i = 0; i < txt.length; i++) {
+    c = txt[i];
+    if (q) { if (c === '"') { if (txt[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  rows = rows.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
+  if (!rows.length) return { error: 'ไฟล์ว่าง' };
+  var h = rows[0].map(function (x) { return String(x).replace(/\s+/g, '').trim(); }), ic = h.indexOf('รหัส'), is = -1;
+  h.forEach(function (x, k) { if (is < 0 && x.indexOf('คะแนน(เต็ม') === 0) is = k; });
+  if (ic < 0 || is < 0) return { error: 'ไม่ใช่ไฟล์จาก Peer (ไม่พบคอลัมน์ "รหัส" และ "คะแนน(เต็ม …)")' };
+  var out = [], blank = 0;
+  rows.slice(1).forEach(function (r) {
+    var sid = String(r[ic] || '').trim(), sc = String(r[is] || '').trim();
+    if (!sid) return; if (sc === '') { blank++; return; }
+    out.push(sid + '\t' + sc);
+  });
+  return { text: out.join('\n'), count: out.length, blank: blank, full: (rows[0][is].match(/เต็ม\s*([\d.]+)/) || [])[1] || '' };
+}
 function openPaste(aid) { AS.paste = { aid: aid, text: '', res: null, busy: false }; renderPaste(); }
 function renderPaste() {
   var P = AS.paste, d = AS.grade.d, r = P.res;
@@ -868,7 +894,8 @@ function renderPaste() {
       (!r.errors.length && r.ok < r.total_students ? '<div class="hint" style="margin-top:6px">มีนักศึกษา ' + (r.total_students - r.ok) + ' คนที่ไม่อยู่ในรายการที่วาง (คะแนนเดิมของคนเหล่านี้ไม่เปลี่ยน)</div>' : '') + '</div>';
   }
   shell('<div class="bar"><button class="back" id="bk">‹ กลับ</button><h2>วางคะแนน · ' + esc(d.title) + '</h2></div>' +
-    '<div class="hint" style="margin-bottom:8px">คัดลอกจาก Excel 2 คอลัมน์ (รหัสนักศึกษา, คะแนน) แล้ววางที่นี่ · คะแนนเต็ม ' + d.max_score + ' · คนที่มีคะแนนอยู่แล้วจะถูกแทนที่</div>' +
+    '<div class="hint" style="margin-bottom:8px">เลือกไฟล์ CSV ที่ดาวน์โหลดจาก Peer หรือคัดลอกจาก Excel 2 คอลัมน์ (รหัสนักศึกษา, คะแนน) แล้ววางที่นี่ · คะแนนเต็ม ' + d.max_score + ' · คนที่มีคะแนนอยู่แล้วจะถูกแทนที่</div>' +
+    '<label class="btn small ghost" style="display:inline-block;margin-bottom:8px">📥 เลือกไฟล์ CSV จาก Peer<input type="file" id="csvf" accept=".csv,text/csv" class="hide"></label><div id="csvst" class="hint" style="margin-bottom:6px"></div>' +
     '<textarea id="tx" class="in" rows="9" placeholder="64000001&#9;25&#10;64000002&#9;18.5">' + esc(P.text) + '</textarea>' + out,
     '<div class="two" style="margin:0"><button class="btn ghost" id="ck">ตรวจก่อน</button><button class="btn" id="sv"' + (r && !r.errors.length && r.ok ? '' : ' disabled') + '>บันทึก ' + (r && !r.errors.length ? r.ok + ' รายการ' : '') + '</button></div>');
   $('#bk').onclick = function () { openGrade(P.aid); };
@@ -883,6 +910,18 @@ function renderPaste() {
   }
   $('#ck').onclick = function () { go(false); };
   $('#sv').onclick = function () { go(true); };
+  $('#csvf').onchange = function () {
+    var f = this.files && this.files[0]; if (!f) return; var inp = this, st = $('#csvst'); st.textContent = 'กำลังอ่านไฟล์…';
+    f.text().then(function (txt) {
+      var r = parseScoreCsv(txt);
+      if (r.error) { st.textContent = r.error; return; }
+      if (!r.count) { st.textContent = 'ไฟล์นี้ยังไม่มีคะแนนให้นำเข้า'; return; }
+      $('#tx').value = r.text; P.text = r.text; P.res = null;
+      st.textContent = 'อ่านไฟล์แล้ว ' + r.count + ' คน' + (r.full ? ' (คะแนนเต็มในไฟล์ ' + r.full + ')' : '') + (r.blank ? ' · ข้ามแถวที่ไม่มีคะแนน ' + r.blank : '') + ' · กำลังตรวจ…';
+      go(false);
+    }).catch(function () { st.textContent = 'อ่านไฟล์ไม่สำเร็จ'; });
+    inp.value = '';
+  };
 }
 function openSummary(sid) {
   $('#app').innerHTML = '<div class="empty">กำลังโหลด…</div>';
