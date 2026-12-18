@@ -200,6 +200,17 @@ function confirmBox(text, okLabel) {
   });
 }
 
+function noticeBox(title, text) {
+  var ov = document.createElement('div'); ov.className = 'ov';
+  ov.innerHTML = '<div class="sheet" style="text-align:center"><div style="font-size:34px;line-height:1">🔒</div><p style="margin:8px 0 4px"><b style="font-size:17px;color:var(--navy)">' + esc(title) + '</b></p><p class="muted" style="font-size:14px">' + esc(text) + '</p><div class="acts"><button class="btn" id="ok">ปิด</button></div></div>';
+  document.body.appendChild(ov);
+  $('#ok', ov).onclick = function () { ov.remove(); };
+}
+function lockedCard(icon, title, sub, id) {
+  return '<div class="card tap" id="' + id + '" style="border-left:8px solid #C9CFDB;border-radius:18px;margin-bottom:14px;background:#F4F6FA"><div class="row" style="gap:12px;justify-content:flex-start"><div style="width:52px;height:52px;border-radius:14px;background:#E3E7EE;color:#8A94A8;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none">' + icon + '</div>' +
+    '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:19px;color:#8A94A8">' + esc(title) + '</div><div class="muted" style="font-size:13.5px">' + esc(sub) + '</div></div><span style="font-size:22px">🔒</span></div></div>';
+}
+
 var TH_DAY = ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'];
 var TH_MON = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
 function fmtDate(s) {
@@ -420,7 +431,7 @@ function renderCourses() {
       '<div class="muted" style="font-size:14px">' + esc(c.teachers.join(', ')) + '</div></div>';
   }).join('');
   shell('<div class="bar"><h2>รายวิชาของฉัน</h2></div><div class="sub">' + esc(S.me.name) + ' · ' + esc(S.me.student_id) + '</div>' +
-    (cards || '<div class="empty">ยังไม่พบรายวิชาที่คุณลงทะเบียนในภาคเรียนนี้<br>หากข้อมูลไม่ถูกต้อง กรุณาติดต่อเจ้าหน้าที่ภาควิชา</div>') +
+    (cards || '<div class="empty"><b style="font-size:17px;color:var(--navy)">ยังไม่มีรายวิชา</b><br>ยังไม่พบรายวิชาที่คุณลงทะเบียนในภาคเรียนนี้<br>เมื่ออาจารย์เพิ่มรายชื่อแล้ว รายวิชาจะขึ้นที่หน้านี้</div>') +
     '<p class="hint">โควตาการลา = 20% ของจำนวนสัปดาห์เรียน (ลาไปราชการไม่นับโควตา)</p>');
   $$('[data-c]').forEach(function (b) { b.onclick = function () { openCourse(b.getAttribute('data-c'), 'weeks'); }; });
 }
@@ -1113,6 +1124,7 @@ function drawHub() {
   var secs = S.data.sections || [], pend = secs.reduce(function (n, s) { return n + (s.pending_leaves || 0); }, 0);
   var html = '', regCard = '';
   if (S.me.permanent && S.cfg && S.cfg.registry_url) regCard = bigCard('🗂️', 'ระบบสารบรรณ', 'ลงเลขหนังสือ · ทะเบียนเอกสารภาควิชา', ['ขอเลขหนังสือส่ง/รับ', 'ค้นหาและดูทะเบียนเอกสาร'], '#F7931E', (S.me.admin ? '<span class="chip err">Admin</span>' : '<span class="chip gray">อาจารย์ประจำ</span>'), 'go-reg', S.cfg.registry_url);
+  else if (S.cfg && S.cfg.registry_url) regCard = lockedCard('🗂️', 'ระบบสารบรรณ', 'ลงเลขหนังสือ · ทะเบียนเอกสารภาควิชา', 'go-reg-lock');
   html += regCard;
   if (S.me.classroom !== false) html += bigCard('📚', 'ระบบจัดการรายวิชา', 'รายวิชาที่สอนในภาคเรียนปัจจุบัน', ['เช็กชื่อ · ใบลา · ตารางรายสัปดาห์', 'งานเดี่ยว/กลุ่ม · ให้คะแนน · ปล่อยคะแนน', 'เพิ่มรายวิชาของฉัน + รายชื่อนักศึกษา'], '#2050B4', '', 'go-courses') +
     '<div class="chips" style="margin:-4px 0 14px"><span class="chip warn">ใบลารอพิจารณา ' + pend + '</span><span class="chip">' + secs.length + ' รายวิชา</span></div>';
@@ -1120,6 +1132,7 @@ function drawHub() {
   if (!html) html = '<div class="empty">ยังไม่มีระบบที่ใช้งานได้ กรุณาติดต่อผู้ดูแลระบบ</div>';
   S.hubFlag = true;
   shell('<div class="sub">' + esc((S.data.term && S.data.term.name) || '') + ' · ' + esc(S.me.name) + '</div>' + html);
+  if ($('#go-reg-lock')) $('#go-reg-lock').onclick = function () { noticeBox('ไม่มีสิทธิ์เข้าใช้งาน', 'บัญชีของคุณยังไม่ได้รับสิทธิ์ใช้ระบบสารบรรณ หากต้องการใช้งาน ติดต่อเจ้าหน้าที่ภาควิชา'); };
   if ($('#go-courses')) $('#go-courses').onclick = renderHome;
   if ($('#go-admin')) $('#go-admin').onclick = renderAdmMenu;
 }
