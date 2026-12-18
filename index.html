@@ -83,10 +83,19 @@ function go(r) {
   location.replace('app.html?t=' + encodeURIComponent(r.ticket));
 }
 
+var REG_URL = 'https://liff.line.me/2010318063-jNHfmEEy?view=account';   // หน้า "ลงทะเบียนใช้งาน" ของ Directory
+function closeBtn() { return [{ text: 'ปิดหน้านี้', ghost: true, fn: function () { try { liff.closeWindow(); } catch (e) { history.back(); } } }]; }
+function denied(r) {
+  if (r.why === 'noenroll') show('📚', 'ยังไม่มีรายวิชา', ['ยังไม่พบรายวิชาที่คุณลงทะเบียนในภาคเรียนนี้', 'เมื่ออาจารย์เพิ่มรายชื่อแล้ว รายวิชาจะขึ้นที่หน้านี้'], closeBtn());
+  else if (r.why === 'consent') show('🔒', 'ยังเข้าใช้งานไม่ได้', [r.message || 'กรุณาติดต่อเจ้าหน้าที่ภาควิชา'], closeBtn());
+  else show('🔒', 'ไม่มีสิทธิ์เข้าใช้งาน', ['บัญชีของคุณยังไม่ได้รับสิทธิ์ใช้ระบบ Classroom', 'หากต้องการใช้งาน ติดต่อเจ้าหน้าที่ภาควิชา'], closeBtn());
+}
 function enter(again) {
   return post({ action: 'lineEnter' }).then(function (r) {
     if (r.status === 'ok') go(r);
     else if (r.status === 'none') register();
+    else if (r.status === 'unlinked') show('📝', 'ยังไม่ได้ลงทะเบียน', ['ลงทะเบียนใช้งานก่อน แล้วกลับมาเปิดระบบนี้อีกครั้ง'], [{ text: 'ไปหน้าลงทะเบียน', fn: function () { liff.openWindow({ url: REG_URL, external: false }); } }]);
+    else if (r.status === 'denied') denied(r);
     else if (r.status === 'blocked') show('🚫', 'บัญชีนี้ยังใช้ไม่ได้', ['บัญชีที่ผูกกับ LINE นี้ถูกปิดการใช้งานหรือหมดอายุ', 'กรุณาติดต่อเจ้าหน้าที่ภาควิชา']);
     else if (r.status === 'disabled') show('🔧', 'ปิดการใช้งานผ่าน LINE ชั่วคราว', ['กรุณาเข้าผ่านลิงก์เว็บของภาควิชา']);
     else throw new Error('ไม่รู้จักสถานะ');
